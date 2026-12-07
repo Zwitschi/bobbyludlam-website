@@ -10,6 +10,11 @@ from werkzeug.utils import secure_filename
 
 ALLOW_ROBOTS = True
 
+# Assets only the local admin interface uses. They ship with the static export because the
+# admin templates are rendered by the same machinery, but they do not belong in the sitemap.
+SITEMAP_EXCLUDED_FILES = frozenset({"css/admin.css"})
+SITEMAP_EXCLUDED_PREFIXES = ("js/admin/",)
+
 
 def _site_content_path(app: Flask) -> Path:
     return Path(app.root_path) / "content" / "siteContent.json"
@@ -328,14 +333,22 @@ def get_static_file_url(filename: str) -> str:
     return url_for('static', filename=filename)
 
 
+def _is_sitemap_public(relative_path: str) -> bool:
+    """Return whether a static path is worth advertising to crawlers."""
+    if relative_path in SITEMAP_EXCLUDED_FILES:
+        return False
+    return not relative_path.startswith(SITEMAP_EXCLUDED_PREFIXES)
+
+
 def static_files(app: Flask) -> list[str]:
-    """Return a list of all static file URLs for sitemap"""
+    """Return the public static file URLs for the sitemap."""
     static_dir = Path(app.root_path) / "static"
     urls = []
     for file_path in static_dir.rglob("*"):
         if file_path.is_file():
             relative_path = file_path.relative_to(static_dir).as_posix()
-            urls.append(get_static_file_url(relative_path))
+            if _is_sitemap_public(relative_path):
+                urls.append(get_static_file_url(relative_path))
     return urls
 
 

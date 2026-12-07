@@ -158,7 +158,7 @@ A commit that leaves the trackers describing a different repository is unfinishe
 | Export with another host | `.venv/bin/python build_static_site.py --site-url https://example.com` | feeds `sitemap.xml` and every `_external=True` URL, such as `og:image` |
 | Serve the export | `python3 -m http.server 8000 --directory build` | run the export first |
 | Check the export | `grep -o 'href="static/css/site.css"' build/index.html` | proves the `/static/` rewrite landed |
-| Inspect the sitemap | `grep '<loc>' build/sitemap.xml` | the page plus every file under `app/static/` |
+| Inspect the sitemap | `grep '<loc>' build/sitemap.xml` | the page plus the public assets: 4 entries today |
 | Deploy | `git push` | Netlify rebuilds and publishes; no CLI step in the normal flow |
 | Manual deploy | `netlify deploy --prod --dir=build` | needs `netlify login`; `NETLIFY_SITE_ID` names the site, `--dir` must match the publish directory |
 
@@ -275,7 +275,7 @@ If a check cannot run, leave the item `[A]` or `[C]`, write the failing command 
 | `gallery.json` names a file that no longer exists | broken image in the gallery grid | delete through the admin (it removes file and entry) instead of `rm` |
 | `build_static_site.py` imports `run.app` at module load | tests that monkeypatch content paths still hit a constructed app | monkeypatch `app.root_path`-relative helpers the way `test_static_site_generator.py` does |
 | `python build_static_site.py` wipes `build/` before writing | a `--no-clean` habit silently keeps stale pages from an older build | default to the clean run; `build/` is disposable, so there is no reason not to |
-| `sitemap.xml` lists every static file | `/static/css/admin.css` and admin scripts are advertised publicly | expected, `ALLOW_ROBOTS` allows the site; fix in `static_files` if it ever matters |
+| A new admin-only asset shows up in `sitemap.xml` | the admin surface is advertised to crawlers | `static_files()` filters via `SITEMAP_EXCLUDED_FILES` and `SITEMAP_EXCLUDED_PREFIXES` in `app/utils.py`; extend those and `test_sitemap_excludes_admin_assets` holds the line |
 | `git status` lists every file as modified after a renormalisation | the index keeps the old CRLF size in its stat cache | `git add -u` refreshes it; `git diff` was already empty |
 
 ## What not to do

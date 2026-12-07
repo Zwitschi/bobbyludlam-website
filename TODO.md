@@ -11,8 +11,8 @@ Goal: `sitemap.xml` advertises what a visitor or crawler should reach, not the a
 in `app/utils.py` currently lists every file under `app/static/`, which puts `css/admin.css` and the four
 `js/admin/*` modules in the published sitemap.
 
-- [ ] W1: exclude `css/admin.css` and `js/admin/*` in `static_files()` — `grep -c '<loc>' build/sitemap.xml` drops from 9 to 4.
-- [ ] W2: add a regression test in `tests/test_app.py` asserting `/sitemap.xml` contains no `admin` path — `.venv/bin/python -m pytest -q` passes and the new test fails against the pre-change code.
+- [x] W1: exclude `css/admin.css` and `js/admin/*` in `static_files()` — `.venv/bin/python build_static_site.py` writes a sitemap whose `grep -c '<loc>'` is 4 (down from 9).
+- [x] W2: add a regression test in `tests/test_app.py` asserting `/sitemap.xml` contains no `admin` path — `.venv/bin/python -m pytest -q` reports 26 passed, and resetting the two exclusion constants in a scratch run puts 5 admin entries back, so the test fails against the pre-change behaviour.
 - [ ] W3: rebuild, push, and check the live sitemap — `curl -s https://bobbyludlam.com/sitemap.xml | grep -c '<loc>'` returns 4 and every listed URL still answers 200.
 
 ## Deferred and blocked
