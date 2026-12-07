@@ -1,5 +1,37 @@
 # DONE
 
+## 2026-12-07 - Multi-page site live, video pages live
+
+Merged `feat/multi-page-split` into `main` as a fast-forward (`60419c0..1d80794`) and deployed through Netlify.
+Verified against both hosts, 2026-12-07.
+
+### T10 - local review of the multi-page branch
+
+- [x] W1: the branch served every page — six routes answered 200 on loopback, and the export wrote 59 HTML
+      files.
+- [x] W2: reviewed in the browser over three rounds (`W5`-`W9`) — approved by the user with `merge`, after the
+      Rich Results Test validation recorded under `T9/W8`.
+- [x] W3: findings became their own items and were fixed one at a time: hero image (`W5`, `W9`), the full video
+      inventory (`W6`), retained channel links (`W7`), channel ordering (`W8`).
+- [x] W4: merge approved and executed — `git merge --ff-only feat/multi-page-split` then
+      `git push bobbyludlam-website main`, and the Netlify build published within one poll (~20 s).
+
+Live checks after the deploy:
+
+| Check | Result |
+| --- | --- |
+| `/`, `/biography/`, `/portfolio/`, `/videos/`, `/contact/` | 200 on `bobbyludlam.com` |
+| `/videos/he-forgot-he-got-shot/` | 200; `og:type=video.other`, canonical on the watch URL, `VideoObject` with `uploadDate` `2026-06-12T08:31:33-07:00` |
+| Landing cards | four links: `biography/`, `portfolio/`, `videos/`, `contact/`; hero uses `hero-portrait.jpg` |
+| `/videos/` | 54 unique watch-page links; channel order ShobbyComedy → BobbyLudlam-ql9ed → blu301 → bobbyludlam2475 |
+| Assets | `hero-portrait.jpg`, `he-forgot-he-got-shot.jpg`, a sample inventory thumbnail, `site.css` — all 200 |
+| `bobbyludlam.netlify.app/videos/` | 200, same deploy without the proxy |
+| `sitemap.xml` | 117 `<loc>`: 60 pages plus 57 static files — the static-file count is logged as `T11` |
+
+### T9/W8 - Google Rich Results validation
+
+Already recorded above: the watch page passed Google's Rich Results Test (user, 2026-12-07).
+
 ## 2026-12-07 - Review round 1: hero portrait, all videos, channel links
 
 Branch `feat/multi-page-split`. 39 tests green; the export writes 59 HTML pages from 54 video records.
