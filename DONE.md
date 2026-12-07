@@ -1,5 +1,39 @@
 # DONE
 
+## 2026-12-07 - OpenGraph cards and a page-level graph
+
+Merged `feat/opengraph` (`7bb8a52..9e44599`) plus a follow-up fix (`71d2249`) and deployed. 52 tests green.
+
+### T16 - OpenGraph and structured data audit
+
+- [x] W1: five 1200×630 JPEG cards in `app/static/images/social/` (756 KB total), each cut from its page's
+      background art; `default.jpg` blends a duotone portrait into the stage illustration with a feathered
+      mask. Watch pages keep their 1280×720 thumbnail.
+- [x] W2: `_page_meta()` resolves `image`, `image_width`, `image_height`, and `image_alt` from `siteMeta.json`
+      (`common` values plus `pages.<slug>` overrides); `_video_meta()` declares 1280×720 for thumbnails and
+      clips titles to 60 characters and descriptions to 160 at word boundaries (the longest YouTube title is
+      100 characters, 115 with the site suffix).
+- [x] W3: every page emits `og:title`, `og:description`, `og:type`, `og:site_name`, `og:locale`, `og:url`,
+      `og:image`, `og:image:secure_url`, `og:image:type`, `og:image:width`, `og:image:height`,
+      `og:image:alt`, `twitter:card/title/description/image/image:alt`, and `canonical`.
+- [x] W4: the graph is one `@graph` from `app/seo.py` — `Person` (`#person`), `WebSite` (`#website`), and a
+      per-page `WebPage` with `isPartOf`, `about`, `primaryImageOfPage`, and `inLanguage`. No `SearchAction`,
+      because the site has no search. Watch pages add `VideoObject` (`#video`) with `isPartOf` pointing at the
+      page node; every node in every graph carries an `@id`.
+- [x] W5: `test_every_page_ships_a_complete_social_card` runs over all six routes — required properties,
+      absolute URLs, canonical equal to `og:url`, title ≤ 60, description 50–160, and each declared image
+      present on disk at exactly the declared size, read from the JPEG header. `test_video_page_metadata_fits_a_card`
+      covers all 54 videos.
+- [x] W7: `AGENTS.md` records the 1200×630 rule, the graph shape, the "no invented Twitter handle" rule, and
+      the trap that multi-line meta tags defeat a single-line grep. `README.md` gained a "Metadata and
+      sharing" section.
+
+Crawler-side verification after the deploy: fetched with `facebookexternalhit/1.1`, all six routes returned 200
+with the expected card (1200×630, or 1280×720 on the watch page), the images served as `image/jpeg` at 77–171 KB,
+`og:url` equal to the canonical, and the live `@graph` reproducing the node ids above.
+
+Remaining: `T16/W6` (the browser-only debugger pass) is in the `TODO.md` register.
+
 ## 2026-12-07 - Brand icons
 
 Merged `feat/brand-icons` (`d184e3e..8f702a7`) and deployed. 45 tests green.
