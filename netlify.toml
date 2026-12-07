@@ -1,0 +1,15 @@
+# Netlify build configuration for the Bobby Ludlam static export.
+# File-based settings override whatever the dashboard holds, so this file is the source of truth.
+# Details and verification steps: docs/deployment.md
+
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+[build]
+  # Tests first (the suite runs in well under a second), then the export into build/.
+  # The explicit pip install removes any dependency on Netlify's language detection.
+  command = "python -m pip install -r requirements.txt && python -m pytest -q && python build_static_site.py"
+  publish = "build"
+
+[build.environment]
+  # Kept in step with docs/deployment.md. The build image installs any official CPython version.
+  PYTHON_VERSION = "3.13"

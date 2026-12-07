@@ -54,7 +54,7 @@ def main() -> None:
     )
     parser.add_argument(
         "--output",
-        default="docs",
+        default="build",
         type=Path,
         help="Directory to write the static site into.",
     )
