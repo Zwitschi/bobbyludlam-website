@@ -158,7 +158,7 @@ A commit that leaves the trackers describing a different repository is unfinishe
 | Export with another host | `.venv/bin/python build_static_site.py --site-url https://example.com` | feeds `sitemap.xml` and every `_external=True` URL, such as `og:image` |
 | Serve the export | `python3 -m http.server 8000 --directory build` | run the export first |
 | Check the export | `grep -o 'href="\.\./static/css/site.css"' build/portfolio/index.html` | proves the depth-aware rewrite landed; root pages get `static/...` |
-| Inspect the sitemap | `grep '<loc>' build/sitemap.xml` | the page plus the public assets: 4 entries today |
+| Inspect the sitemap | `grep '<loc>' build/sitemap.xml` | one entry per page and per video — 59 today, no static assets |
 | Deploy | `git push` | Netlify rebuilds and publishes; no CLI step in the normal flow |
 | Manual deploy | `netlify deploy --prod --dir=build` | needs `netlify login`; `NETLIFY_SITE_ID` names the site, `--dir` must match the publish directory |
 
@@ -172,7 +172,7 @@ A commit that leaves the trackers describing a different repository is unfinishe
 | `app/icons.py` | Instagram and YouTube path data from Simple Icons (CC0), host→icon mapping, `icon_svg()` | inline SVG only; the icons are `aria-hidden` and always paired with a text label |
 | `app/seo.py` | `page_graph()`: the JSON-LD `@graph` (Person, WebSite, WebPage) built from one page's resolved metadata | pure function, no Flask; page-specific nodes arrive as `extra_nodes` |
 | `app/admin.py` | Admin routes: content, gallery, meta, uploads, JSON saves | writes files into the working tree; local only |
-| `app/utils.py` | JSON loading and defaults, block-to-markdown conversion, admin auth, sitemap helpers | the parsing and escaping rules live here |
+| `app/utils.py` | JSON loading and defaults, block-to-markdown conversion, admin auth | the parsing and escaping rules live here |
 | `app/templates/_base.html` | `<head>` (title, description, keywords, Open Graph, Twitter, JSON-LD) and the footer | all metadata comes from `siteMeta.json`; do not hardcode |
 | `app/templates/index.html` | Landing page: hero, social nav, one card per content page | renders `hero` and `cards`; no section bodies |
 | `app/templates/page.html` | Section page: hero with the page title and summary, then one block per section | shared by every `PAGES` entry with a slug |
@@ -238,7 +238,7 @@ Rules for deployment work:
 ```sh
 curl -sI https://bobbyludlam.com/static/css/site.css      # 200, text/css
 curl -s  https://bobbyludlam.com/robots.txt               # User-agent: * / Allow: /
-curl -s  https://bobbyludlam.com/sitemap.xml | grep -c '<loc>'   # one entry per page plus static files
+curl -s  https://bobbyludlam.com/sitemap.xml | grep -c '<loc>'   # one entry per page and per video
 curl -s  https://bobbyludlam.com/ | grep -c 'static/css/site.css'
 ```
 
@@ -313,7 +313,7 @@ If a check cannot run, leave the item `[A]` or `[C]`, write the failing command 
 | `gallery.json` names a file that no longer exists | broken image in the gallery grid | delete through the admin (it removes file and entry) instead of `rm` |
 | `build_static_site.py` imports `run.app` at module load | tests that monkeypatch content paths still hit a constructed app | monkeypatch `app.root_path`-relative helpers the way `test_static_site_generator.py` does |
 | `python build_static_site.py` wipes `build/` before writing | a `--no-clean` habit silently keeps stale pages from an older build | default to the clean run; `build/` is disposable, so there is no reason not to |
-| A new admin-only asset shows up in `sitemap.xml` | the admin surface is advertised to crawlers | `static_files()` filters via `SITEMAP_EXCLUDED_FILES` and `SITEMAP_EXCLUDED_PREFIXES` in `app/utils.py`; extend those and `test_sitemap_excludes_admin_assets` holds the line |
+| An asset path shows up in `sitemap.xml` | the sitemap should list URLs worth indexing, not files | it lists pages only; `test_sitemap_lists_pages_only` fails if a `/static/` path creeps back in |
 | `git status` lists every file as modified after a renormalisation | the index keeps the old CRLF size in its stat cache | `git add -u` refreshes it; `git diff` was already empty |
 
 ## What not to do

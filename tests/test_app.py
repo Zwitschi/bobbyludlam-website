@@ -366,7 +366,9 @@ def test_sitemap_lists_homepage() -> None:
     assert "<loc>http://localhost/</loc>" in xml
 
 
-def test_sitemap_excludes_admin_assets() -> None:
+def test_sitemap_lists_pages_only() -> None:
+    from app.pages import PAGES
+
     client = app.test_client()
 
     response = client.get("/sitemap.xml")
@@ -374,9 +376,9 @@ def test_sitemap_excludes_admin_assets() -> None:
     locations = [line.strip() for line in xml.splitlines() if "<loc>" in line]
 
     assert response.status_code == 200
-    assert not any("admin" in line for line in locations), locations
-    assert any("/static/css/site.css" in line for line in locations), locations
-    assert any("/static/images/" in line for line in locations), locations
+    assert locations
+    assert not any("/static/" in line for line in locations), locations
+    assert len(locations) == len(PAGES) + len(app_module._load_videos(app))
 
 
 def test_video_watch_page_has_videoobject_structured_data() -> None:

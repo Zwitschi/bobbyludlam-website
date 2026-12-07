@@ -13,7 +13,6 @@ from .utils import (
     _page_meta,
     _render_content_markdown,
     _create_robots_txt,
-    static_files,
 )
 
 pages_bp = Blueprint('pages', __name__)
@@ -417,8 +416,8 @@ def exportable_pages(app) -> list[tuple[str, str]]:
 @pages_bp.get("/sitemap.xml")
 def sitemap() -> Response:
     site_url = request.url_root.rstrip("/")
+    # Pages only: a sitemap exists to get URLs indexed, and a crawlable JPEG adds nothing.
     entries = [f"{site_url}{path}" for path in sitemap_urls(current_app)]
-    entries += [f"{site_url}{file_url}" for file_url in static_files(current_app)]
 
     sitemap_xml = "".join(
         f"  <url>\n    <loc>{url}</loc>\n  </url>\n" for url in entries

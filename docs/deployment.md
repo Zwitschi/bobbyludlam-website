@@ -115,7 +115,7 @@ Why that matters in practice:
 ```bash
 curl -sI https://bobbyludlam.com/static/css/site.css      # 200, text/css
 curl -s  https://bobbyludlam.com/robots.txt               # User-agent: * / Allow: /
-curl -s  https://bobbyludlam.com/sitemap.xml | grep -c '<loc>'
+curl -s  https://bobbyludlam.com/sitemap.xml | grep -c '<loc>'   # 59: pages and videos only
 curl -s  https://bobbyludlam.com/ | grep -c 'static/css/site.css'
 curl -s  https://bobbyludlam.com/portfolio/ | grep -c '\.\./static/css/site.css'
 curl -sI https://bobbyludlam.netlify.app/                 # the same deploy, without the proxy
