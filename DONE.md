@@ -1,5 +1,40 @@
 # DONE
 
+## 2026-12-07 - Bing verification, pages-only sitemap, admin CSS
+
+Merged `chore/t17-t11-t13` (`501ab51..23fc714`) plus a restore commit (`21823ed`) and deployed. 54 tests green.
+
+### T17 - Bing verification
+
+- [x] The `<meta name="msvalidate.01" content="7141B043C1C90CDF97C9FF69F0080B25" />` tag sits in `_base.html`
+      after the viewport tag, so it ships on every page. `test_bing_site_verification_tag_is_on_every_page`
+      asserts it on five routes; the live homepage serves it verbatim.
+
+### T11 - pages-only sitemap
+
+- [x] `sitemap.xml` lists pages and video pages only: 117 → 59 `<loc>`, zero `/static/` paths.
+      `static_files()`, `get_static_file_url()`, `_is_sitemap_public()` and the `SITEMAP_EXCLUDED_*` constants
+      were removed with it, and `test_sitemap_lists_pages_only` replaces the old admin-exclusion test.
+
+### T13 - admin stylesheet on the flat rules
+
+- [x] Five gradients, three shadows and the `pulse-save` keyframe are gone; the selected nav item uses a 3px
+      left border and the unsaved save button a static amber outline. Twenty-one mixed radii became
+      `var(--radius-sm)`.
+- [x] Five tokens that stopped existing in the public restyle — `--surface`, `--surface-strong`,
+      `--radius-md`, `--accent-warm`, `--accent-lime` — were mapped to their replacements. Every declaration
+      using them had been falling back to nothing, which is why parts of the editor looked unstyled.
+      `test_admin_stylesheet_is_flat_and_uses_site_tokens` fails on a banned declaration or an undefined token.
+
+Live checks: the homepage carries the Bing tag, `sitemap.xml` returns 59 entries with no `/static/`,
+`admin.css` serves 15 KB with no gradient, shadow, keyframe, or pill, and the public pages return 200.
+
+### Restored artifact
+
+- [x] `app/static/BingSiteAuth.xml` had been swept into a `git add -A` commit and then dropped; it is back as
+      `21823ed`. Note that it lives under `app/static/`, so it exports to `/static/BingSiteAuth.xml` rather
+      than the site root that Bing's XML method expects — the meta tag is the verification path in use.
+
 ## 2026-12-07 - OpenGraph cards and a page-level graph
 
 Merged `feat/opengraph` (`7bb8a52..9e44599`) plus a follow-up fix (`71d2249`) and deployed. 52 tests green.
