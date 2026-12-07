@@ -16,6 +16,6 @@ htmlcov/
 Thumbs.db
 .idea/
 .vscode/
-.github/instructions/
 build/
 docs/
+research/
