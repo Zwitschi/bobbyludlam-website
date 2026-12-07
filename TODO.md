@@ -53,6 +53,7 @@ kickers stay gone.
 - [x] W4: gradients allowed, glow still banned — the body uses a dark overlay over the brick; `.page-hero` uses a left-to-right wash over the venue photo; the footer has a subtle vertical gradient. No `text-shadow`, no `@keyframes`, no `box-shadow`.
 - [x] W5: hero layout rebuilt with flex — `.hero-text` (`flex: 1 1 22rem; min-width: 0`) and `.hero-image` (`flex: 0 0 auto; width: clamp(7.5rem, 15vw, 12rem)`) are siblings, so the portrait shrinks instead of squeezing the copy; `.page-hero` is a single-column grid.
 - [x] W6: documentation — `AGENTS.md` records the radii tokens, the gradient allowance, the glow ban, and how the backgrounds were generated.
+- [x] W8: let the artwork through — the body wash dropped from 0.82-0.94 to 0.42-0.78, page bands run 0.88 on the title edge to 0.22 on the open side, and the panels became `rgba(18, 23, 28, 0.76)` / `rgba(23, 29, 36, 0.9)` with no blur.
 - [x] W7: themed backgrounds — the first pair was replaced by four Grand Theft Auto-style illustrations on the requested themes: California (palm boulevard, `/portfolio/`), Texas (Austin honky-tonk and skyline, `/biography/`), stand-up comedy (empty stage, body background and `/videos/`), psychedelic (swirling desert, `/contact/`). Bands are cropped to avoid the model's generated signage and selected per page through `body[data-page]`; `grep -o 'data-page="[^"]*"' build/*/index.html` confirms the mapping.
 
 ## T13 - the admin stylesheet still carries the old look

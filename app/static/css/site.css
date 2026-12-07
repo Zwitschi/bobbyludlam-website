@@ -4,8 +4,8 @@
 
 :root {
   --bg: #0a0d10;
-  --panel: #12171c;
-  --panel-raised: #171d24;
+  --panel: rgba(18, 23, 28, 0.76);
+  --panel-raised: rgba(23, 29, 36, 0.9);
   --border: #2b343d;
   --text: #eef2f5;
   --muted: #9dabb6;
@@ -35,7 +35,7 @@ body {
   line-height: 1.6;
   background-color: var(--bg);
   background-image:
-    linear-gradient(180deg, rgba(10, 13, 16, 0.82), rgba(10, 13, 16, 0.94)),
+    linear-gradient(180deg, rgba(10, 13, 16, 0.42), rgba(10, 13, 16, 0.78)),
     url("../images/backgrounds/stage.webp");
   background-attachment: fixed;
   background-size: cover;
@@ -117,9 +117,9 @@ button:focus-visible {
   background-image:
     linear-gradient(
       100deg,
-      rgba(12, 16, 20, 0.94) 0%,
-      rgba(12, 16, 20, 0.8) 45%,
-      rgba(12, 16, 20, 0.42) 100%
+      rgba(8, 10, 13, 0.86) 0%,
+      rgba(8, 10, 13, 0.62) 48%,
+      rgba(8, 10, 13, 0.2) 100%
     ),
     url("../images/backgrounds/stage.webp");
   background-size: cover;
@@ -132,9 +132,9 @@ body[data-page="biography"] .page-hero {
   background-image:
     linear-gradient(
       100deg,
-      rgba(12, 16, 20, 0.95) 0%,
-      rgba(12, 16, 20, 0.88) 45%,
-      rgba(12, 16, 20, 0.55) 100%
+      rgba(8, 10, 13, 0.88) 0%,
+      rgba(8, 10, 13, 0.66) 48%,
+      rgba(8, 10, 13, 0.24) 100%
     ),
     url("../images/backgrounds/texas.webp");
   background-position: center 40%;
@@ -144,9 +144,9 @@ body[data-page="portfolio"] .page-hero {
   background-image:
     linear-gradient(
       100deg,
-      rgba(12, 16, 20, 0.95) 0%,
-      rgba(12, 16, 20, 0.86) 45%,
-      rgba(12, 16, 20, 0.5) 100%
+      rgba(8, 10, 13, 0.88) 0%,
+      rgba(8, 10, 13, 0.64) 48%,
+      rgba(8, 10, 13, 0.22) 100%
     ),
     url("../images/backgrounds/california.webp");
   background-position: center 60%;
@@ -160,9 +160,9 @@ body[data-page="contact"] .page-hero {
   background-image:
     linear-gradient(
       100deg,
-      rgba(12, 16, 20, 0.95) 0%,
-      rgba(12, 16, 20, 0.86) 45%,
-      rgba(12, 16, 20, 0.5) 100%
+      rgba(8, 10, 13, 0.88) 0%,
+      rgba(8, 10, 13, 0.64) 48%,
+      rgba(8, 10, 13, 0.24) 100%
     ),
     url("../images/backgrounds/psychedelic.webp");
   background-position: center 45%;
@@ -187,7 +187,7 @@ body[data-page="contact"] .page-hero {
   padding: 0.5rem 0.95rem;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  background-color: rgba(10, 13, 16, 0.7);
+  background-color: rgba(10, 13, 16, 0.55);
   color: var(--text);
   font-size: 0.95rem;
   text-decoration: none;
@@ -326,8 +326,8 @@ h3 {
   color: var(--muted);
   background-image: linear-gradient(
     180deg,
-    var(--panel) 0%,
-    #0f1317 100%
+    rgba(18, 23, 28, 0.82) 0%,
+    rgba(10, 13, 17, 0.9) 100%
   );
 }
 
