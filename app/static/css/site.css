@@ -156,6 +156,13 @@ body[data-page^="videos"] .page-hero {
   background-position: center 35%;
 }
 
+/* The psychedelic band is the busiest, so its panels sit a little more solid. */
+body[data-page="contact"] .content-section,
+body[data-page="contact"] .site-footer,
+body[data-page="contact"] .landing-card {
+  background-color: rgba(18, 23, 28, 0.84);
+}
+
 body[data-page="contact"] .page-hero {
   background-image:
     linear-gradient(
