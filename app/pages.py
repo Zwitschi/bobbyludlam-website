@@ -205,6 +205,7 @@ def _video_jsonld(video: dict[str, object], canonical: str) -> dict[str, object]
     creator = creator if isinstance(creator, dict) else {}
     return {
         "@type": "VideoObject",
+        "@id": f"{canonical}#video",
         "name": video["title"],
         "description": video.get("description", ""),
         "thumbnailUrl": [

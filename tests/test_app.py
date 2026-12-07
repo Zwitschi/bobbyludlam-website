@@ -377,6 +377,7 @@ def test_video_watch_page_has_videoobject_structured_data() -> None:
             r'<script type="application/ld\+json">(.*?)</script>', html, re.S)
     ]
     nodes = [node for block in blocks for node in block.get("@graph", [block])]
+    assert all(node.get("@id") for node in nodes), nodes
     video = next(node for node in nodes if node.get("@type") == "VideoObject")
     page_node = next(node for node in nodes if node.get("@type") == "WebPage")
     assert video["isPartOf"] == {"@id": page_node["@id"]}
