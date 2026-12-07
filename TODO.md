@@ -5,6 +5,10 @@ Current focus: `T11` — the sitemap still lists 54 thumbnails. `T13` (the admin
 Markers in use: `[ ]` open, `[A]` active, `[B]` blocked, `[C]` decision needed, `[D]` deferred,
 `[x]` done with the proving command.
 
+## T17 - bing verification
+
+- [ ] add `<meta name="msvalidate.01" content="7141B043C1C90CDF97C9FF69F0080B25" />` to the `<head>` of the main HTML template.
+
 ## T13 - the admin stylesheet still carries the old look
 
 Goal: the local admin matches the flat visual rules, or the difference is a recorded decision.

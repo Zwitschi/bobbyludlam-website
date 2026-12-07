@@ -78,6 +78,17 @@ def test_site_navigation_links_pages_relatively() -> None:
     assert 'aria-current="page"' in biography
 
 
+def test_bing_site_verification_tag_is_on_every_page() -> None:
+    client = app.test_client()
+
+    for path in ("/", "/biography/", "/portfolio/", "/videos/", "/contact/"):
+        html = client.get(path).get_data(as_text=True)
+        assert (
+            '<meta name="msvalidate.01" content="7141B043C1C90CDF97C9FF69F0080B25" />'
+            in html
+        ), path
+
+
 def test_pages_have_unique_titles_and_canonical_urls() -> None:
     client = app.test_client()
 
