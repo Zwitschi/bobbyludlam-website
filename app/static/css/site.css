@@ -209,52 +209,16 @@ body[data-page="contact"] .page-hero {
   color: var(--text);
 }
 
+/* Icon-only nav link (social): same box as a text link, but no label inside. */
+.site-nav a.nav-icon {
+  flex: 0 0 auto;
+  padding-inline: 0.7rem;
+}
+
 .site-nav a[aria-current="page"] {
   background-color: var(--panel-raised);
   border-color: var(--accent);
   color: var(--text);
-}
-
-.social-nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-bottom: 0.25rem;
-}
-
-.social-nav a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.5rem;
-  padding: 0.4rem 0.75rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  color: var(--muted);
-  font-size: 0.9rem;
-  text-decoration: none;
-}
-
-.icon {
-  width: 1em;
-  height: 1em;
-  flex: 0 0 auto;
-  fill: currentColor;
-  vertical-align: -0.125em;
-}
-
-.social-nav a,
-.site-footer a,
-.channel-link,
-.video-meta a {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-}
-
-.social-nav a:hover,
-.social-nav a:focus-visible {
-  border-color: var(--accent);
-  color: var(--accent);
 }
 
 h1,
@@ -361,6 +325,19 @@ h3 {
 
 .site-footer p + p {
   margin-top: 0.4rem;
+}
+
+/* One flex row, so icons and text share a baseline instead of drifting apart. */
+.footer-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem 0.6rem;
+}
+
+.footer-sep {
+  color: var(--border);
 }
 
 /* Landing cards: a flat grid of links. */
@@ -471,16 +448,18 @@ h3 {
     gap: 0.35rem;
   }
 
+  .site-nav a.nav-icon {
+    flex: 0 0 auto;
+    min-width: 44px;
+    justify-content: center;
+  }
+
   .section-nav a,
   .site-nav a {
     flex: 1 1 8rem;
     justify-content: center;
     min-height: 44px;
     padding: 0.45rem 0.6rem;
-  }
-
-  .social-nav a {
-    min-height: 44px;
   }
 
   .hero {

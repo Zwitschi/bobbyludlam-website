@@ -116,14 +116,13 @@ def test_homepage_renders_social_links_from_common_metadata(tmp_path, monkeypatc
     html = response.get_data(as_text=True)
 
     assert response.status_code == 200
-    assert '<nav class="social-nav" aria-label="Social media links">' in html
-    assert (
-        '<a href="https://social.example/profile" target="_blank" '
-        'rel="noopener noreferrer">Custom Social</a>'
-    ) in html
-    social_nav = html.split('<nav class="social-nav"',
-                            1)[1].split("</nav>", 1)[0]
-    assert "thebobbyludlam" not in social_nav
+    assert 'aria-label="Site sections"' in html
+    nav = html.split('<nav class="site-nav section-nav"', 1)[1].split("</nav>", 1)[0]
+    assert 'href="https://social.example/profile"' in nav
+    assert "Custom Social" in nav
+    assert 'class="icon"' not in nav
+    assert 'href="https://social.example/profile"' in nav
+    assert 'target="_blank"' in nav
     head_html = html.split("</head>", 1)[0]
     jsonld_source = head_html.split(
         '<script type="application/ld+json">', 1)[1].split("</script>", 1)[0]
@@ -495,6 +494,30 @@ def test_brand_icons_sit_on_brand_links_only() -> None:
     footer = html.split("<footer", 1)[1]
     assert "bobbyludlam.com</a" in footer
     assert "openmicodyssey" not in footer
+
+
+def test_instagram_rides_in_the_nav_after_contact() -> None:
+    html = app.test_client().get("/").get_data(as_text=True)
+    nav = html.split('<nav class="site-nav section-nav"',
+                    1)[1].split("</nav>", 1)[0]
+
+    assert nav.index(">Contact</a") < nav.index('aria-label="Instagram"')
+    assert 'aria-label="Instagram"' in nav
+    assert 'title="Instagram"' in nav
+    assert nav.count('class="icon"') == 1
+
+    # icon-only link: the label lives in aria-label, nothing visible inside the anchor
+    instagram = nav.split('aria-label="Instagram"', 1)[1].split("</a>", 1)[0]
+    assert ">Instagram<" not in instagram
+
+
+def test_contact_page_shows_the_instagram_mark() -> None:
+    html = app.test_client().get("/contact/").get_data(as_text=True)
+    main = html.split("<main>", 1)[1].split("</main>", 1)[0]
+
+    assert 'class="icon"' in main
+    assert "M7.0301" in main
+    assert "thebobbyludlam" in main
 
 
 def test_youtube_icon_on_channel_links() -> None:

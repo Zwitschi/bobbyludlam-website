@@ -5,6 +5,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from flask import current_app, Flask, Response, url_for
+
+from .icons import icon_svg
 import markdown
 from werkzeug.utils import secure_filename
 
@@ -154,7 +156,7 @@ def _content_segment_markdown(segment: dict[str, object]) -> str:
     external_attributes = (
         ' target="_blank" rel="noopener noreferrer"' if "http" in url else ""
     )
-    return f'<a href="{url}"{external_attributes}>{text}</a>'
+    return f'<a href="{url}"{external_attributes}>{icon_svg(url)}{text}</a>'
 
 
 def _default_site_meta() -> dict[str, object]:

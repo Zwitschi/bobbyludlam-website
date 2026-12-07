@@ -51,7 +51,10 @@ depends on GitHub and the shapes cannot drift under us.
 - [x] W2: header social links and footer links — the Instagram mark shows in both places; `bobbyludlam.com` and external project links get no glyph.
 - [x] W3: channel links — each `/videos/` channel heading and the creator credit on a watch page carries the YouTube mark.
 - [x] W4: tests — `test_brand_icons_sit_on_brand_links_only` counts the Instagram glyphs and checks the site's own domain gets none; `test_youtube_icon_on_channel_links` ties one glyph to each channel heading. 42 tests green.
-- [C] W5: review and merge — the icons are on `feat/brand-icons`; question: do the placements read right, and should anything else get a mark? Recommended: ship these three placements only, since an icon on every card or link is the pattern the design rules warn about.
+- [x] W6: Instagram moved out of the landing hero and into the site navigation as the last item, after Contact, icon only with `aria-label` and `title`; the old `.social-nav` markup and rules are gone.
+- [x] W7: the Contact page's Instagram link now shows the mark — brand links inside JSON content are decorated in `_content_segment_markdown`, so any Instagram or YouTube link in copy carries its glyph without hand-written markup.
+- [x] W8: footer alignment fixed — the links row is a wrapping flexbox (`.footer-row`) with the separators as elements, so the icon and the label share one baseline instead of drifting against the pipe characters.
+- [C] W5: review and merge — the icons are on `feat/brand-icons`; question: do the placements read right now that Instagram sits in the nav and on the contact page? Recommended: merge, then treat any further icon as a new request.
 
 ## T13 - the admin stylesheet still carries the old look
 

@@ -4,6 +4,7 @@ import re
 
 from flask import Blueprint, Response, abort, current_app, render_template, request, url_for
 
+from .icons import icon_name_for_url
 from .utils import (
     _load_site_content,
     _load_site_meta,
@@ -86,14 +87,34 @@ def page_href(target_slug: str, current_slug: str) -> str:
 
 
 def nav_links(current_slug: str) -> list[dict[str, object]]:
-    return [
+    links: list[dict[str, object]] = [
         {
             "label": page.label,
             "href": page_href(page.slug, current_slug),
             "current": page.slug == current_slug,
+            "external": False,
+            "icon_only": False,
         }
         for page in PAGES
     ]
+
+    # Social links ride in the navigation after the last page, icon only. The label stays in
+    # `aria-label` so the link still has an accessible name.
+    social = _load_site_meta(current_app).get("common", {})
+    social = social if isinstance(social, dict) else {}
+    for link in social.get("social_links", []):
+        if not isinstance(link, dict) or not link.get("url"):
+            continue
+        links.append(
+            {
+                "label": link.get("label", ""),
+                "href": link["url"],
+                "current": False,
+                "external": True,
+                "icon_only": icon_name_for_url(link["url"]) is not None,
+            }
+        )
+    return links
 
 
 def landing_cards(pages: dict[str, object], current_slug: str = "") -> list[dict[str, str]]:

@@ -52,11 +52,23 @@
   <body{% if page is defined and page %} data-page="{{ page.slug }}"{% endif %}>
     <nav class="site-nav section-nav" aria-label="Site sections">
       {% for link in nav_links %}
+      {% if link.icon_only %}
+      <a
+        class="nav-icon"
+        href="{{ link.href }}"
+        aria-label="{{ link.label }}"
+        title="{{ link.label }}"
+        {% if link.external %}target="_blank" rel="noopener noreferrer"{% endif %}
+        >{{ icon_svg(link.href) }}</a
+      >
+      {% else %}
       <a
         href="{{ link.href }}"
         {% if link.current %}aria-current="page"{% endif %}
+        {% if link.external %}target="_blank" rel="noopener noreferrer"{% endif %}
         >{{ link.label }}</a
       >
+      {% endif %}
       {% endfor %}
     </nav>
     <main>{% block content %}{% endblock %}</main>
@@ -64,16 +76,18 @@
     {% block footer %} {% set footer = site_meta.footer %}
     <footer class="site-footer">
       <p>{{ footer.summary }}</p>
-      <p>
+      <p class="footer-row">
         {% for link in footer.links %}
         <a href="{{ link.url }}" target="_blank" rel="noopener noreferrer"
           >{{ icon_svg(link.url) }}{{ link.label }}</a
-        >{% if not loop.last %} | {% endif %} {% endfor %} | &copy; {{
-        footer.copyright_year }}
+        >
+        <span class="footer-sep" aria-hidden="true">|</span>
+        {% endfor %}
+        <span>&copy; {{ footer.copyright_year }}</span>
         <a href="{{ footer.credit.url }}" target="_blank"
           >{{ footer.credit.label }}</a
         >
-        {{ footer.credit.text }}
+        <span>{{ footer.credit.text }}</span>
       </p>
     </footer>
     {% endblock %} {% block extra_body %}
