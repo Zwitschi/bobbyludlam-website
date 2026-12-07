@@ -1,6 +1,7 @@
 # TODO
 
-Current focus: `T11` — the sitemap still lists 54 thumbnails. `T13` (the admin stylesheet) is the next decision.
+Current focus: `T15/W5` — brand icons are built on `feat/brand-icons` and waiting for review. `T11` and `T13`
+stay open behind it.
 
 Markers in use: `[ ]` open, `[A]` active, `[B]` blocked, `[C]` decision needed, `[D]` deferred,
 `[x]` done with the proving command.
@@ -36,6 +37,21 @@ with no glow, which I would note in the CSS as an intentional exception.
 - [x] W7: un-nest the framed figure on `/portfolio/` — image plus caption, no inner panel, so nothing is a card inside a card.
 - [A] W8: verify and review — automated part done: `.venv/bin/python -m pytest -q` reports 40 passed, the export rebuilt, and a class audit shows every class in `build/` is styled and no banned declaration survives. Browser screenshots are not possible on this machine (no headless browser), so the visual check is the user's review on `feat/de-ai-ui`; still open until that happens.
 - [x] W9: write the rule into `AGENTS.md` conventions — flat opaque surfaces, 1px borders, no glow/gradient/glass/pill/kicker — so the next edit does not bring it back.
+
+## T15 - brand icons for outbound links
+
+Goal: Instagram and YouTube links carry their mark, inline and paired with text, without turning the site into
+an icon set.
+
+Icons come from [Simple Icons](https://github.com/simple-icons/simple-icons) (CC0; the marks are the owners'
+trademarks). Path data is committed in `app/icons.py` rather than fetched at build time, so a deploy never
+depends on GitHub and the shapes cannot drift under us.
+
+- [x] W1: `app/icons.py` — Instagram and YouTube path data, a host→icon map (`instagram.com`, `youtube.com`, `youtu.be`) and `icon_svg(url)` returning `aria-hidden` inline SVG or empty markup.
+- [x] W2: header social links and footer links — the Instagram mark shows in both places; `bobbyludlam.com` and external project links get no glyph.
+- [x] W3: channel links — each `/videos/` channel heading and the creator credit on a watch page carries the YouTube mark.
+- [x] W4: tests — `test_brand_icons_sit_on_brand_links_only` counts the Instagram glyphs and checks the site's own domain gets none; `test_youtube_icon_on_channel_links` ties one glyph to each channel heading. 42 tests green.
+- [C] W5: review and merge — the icons are on `feat/brand-icons`; question: do the placements read right, and should anything else get a mark? Recommended: ship these three placements only, since an icon on every card or link is the pattern the design rules warn about.
 
 ## T13 - the admin stylesheet still carries the old look
 

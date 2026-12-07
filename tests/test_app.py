@@ -484,6 +484,33 @@ def test_videos_index_lists_every_video() -> None:
         assert video["slug"] in links
 
 
+def test_brand_icons_sit_on_brand_links_only() -> None:
+    html = app.test_client().get("/").get_data(as_text=True)
+    icons = re.findall(
+        r'<svg class="icon"[^>]*><path d="([^"]{8,})"', html)
+
+    # Instagram in the header social row and again in the footer.
+    assert len(icons) == 2, icons
+    assert all(path.startswith("M7.0301") for path in icons)
+    footer = html.split("<footer", 1)[1]
+    assert "bobbyludlam.com</a" in footer
+    assert "openmicodyssey" not in footer
+
+
+def test_youtube_icon_on_channel_links() -> None:
+    client = app.test_client()
+
+    videos = client.get("/videos/").get_data(as_text=True)
+    channel_links = re.findall(r'class="channel-link"', videos)
+    assert len(channel_links) >= 4
+    # one YouTube glyph per channel heading
+    assert videos.count("M23.498") == len(channel_links)
+
+    watch = client.get("/videos/he-forgot-he-got-shot/").get_data(as_text=True)
+    assert "channel-link" in watch
+    assert "M23.498" in watch
+
+
 def test_unknown_page_slug_returns_404() -> None:
     client = app.test_client()
 

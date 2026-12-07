@@ -234,6 +234,23 @@ body[data-page="contact"] .page-hero {
   text-decoration: none;
 }
 
+.icon {
+  width: 1em;
+  height: 1em;
+  flex: 0 0 auto;
+  fill: currentColor;
+  vertical-align: -0.125em;
+}
+
+.social-nav a,
+.site-footer a,
+.channel-link,
+.video-meta a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
 .social-nav a:hover,
 .social-nav a:focus-visible {
   border-color: var(--accent);

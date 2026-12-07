@@ -26,8 +26,12 @@
   <div class="section-heading">
     <h2>
       {% if group.url %}
-      <a href="{{ group.url }}" target="_blank" rel="noopener noreferrer"
-        >{{ group.name }}</a
+      <a
+        class="channel-link"
+        href="{{ group.url }}"
+        target="_blank"
+        rel="noopener noreferrer"
+        >{{ icon_svg(group.url) }}{{ group.name }}</a
       >
       {% else %}{{ group.name }}{% endif %}
     </h2>

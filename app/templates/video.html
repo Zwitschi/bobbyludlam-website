@@ -37,10 +37,11 @@
     {{ video.upload_date_display }}{% if video.duration_display %} ·
     {{ video.duration_display }}{% endif %}{% if video.creator.name %} · via
     <a
+      class="channel-link"
       href="{{ video.creator.url }}"
       target="_blank"
       rel="noopener noreferrer"
-      >{{ video.creator.name }}</a
+      >{{ icon_svg(video.creator.url) }}{{ video.creator.name }}</a
     >{% endif %}
   </p>
   {% if video.notes %}

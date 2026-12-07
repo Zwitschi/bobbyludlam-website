@@ -67,7 +67,7 @@
       <p>
         {% for link in footer.links %}
         <a href="{{ link.url }}" target="_blank" rel="noopener noreferrer"
-          >{{ link.label }}</a
+          >{{ icon_svg(link.url) }}{{ link.label }}</a
         >{% if not loop.last %} | {% endif %} {% endfor %} | &copy; {{
         footer.copyright_year }}
         <a href="{{ footer.credit.url }}" target="_blank"

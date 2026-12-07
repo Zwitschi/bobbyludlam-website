@@ -169,6 +169,7 @@ A commit that leaves the trackers describing a different repository is unfinishe
 | `run.py` | Builds the app for the dev server and for the exporter | the single entry point; keep the `app` name |
 | `app/__init__.py` | `create_app()`, admin credentials, the `site_meta` context processor | edit freely |
 | `app/pages.py` | `PAGES` registry, landing and section routes, `page_href()`, `/robots.txt`, `/sitemap.xml` | the only place a page is declared |
+| `app/icons.py` | Instagram and YouTube path data from Simple Icons (CC0), host→icon mapping, `icon_svg()` | inline SVG only; the icons are `aria-hidden` and always paired with a text label |
 | `app/admin.py` | Admin routes: content, gallery, meta, uploads, JSON saves | writes files into the working tree; local only |
 | `app/utils.py` | JSON loading and defaults, block-to-markdown conversion, admin auth, sitemap helpers | the parsing and escaping rules live here |
 | `app/templates/_base.html` | `<head>` (title, description, keywords, Open Graph, Twitter, JSON-LD) and the footer | all metadata comes from `siteMeta.json`; do not hardcode |
@@ -249,6 +250,7 @@ Rollback is Netlify UI → *Deploys* → pick the last good deploy → *Publish 
 - A new content page means one `Page(slug=..., label=...)` entry in `PAGES` plus a matching key in `siteContent.json` with `title` and `summary`. Routes, nav, landing cards, sitemap, and export all follow; do not add a hand-written route.
 - `PAGES` validates itself at import: duplicate, malformed, or reserved slugs (`admin`, `static`, `robots`, `sitemap`, `api`, `assets`) raise instead of half-working.
 - Internal links are relative (`page_href()`), never root-absolute, so the export works at any host or path prefix. Asset links are rewritten per page depth by the exporter.
+- Brand icons are inline SVG from [Simple Icons](https://github.com/simple-icons/simple-icons) (CC0; the marks belong to their owners), rendered through `icon_svg(url)` which matches the host — `instagram.com`, `youtube.com`, `youtu.be` — and returns empty markup for everything else. Never use an icon as the only content of a link, never use emoji as an icon, and do not add icons to the landing cards: an icon on top of each card is the generic pattern the design rules avoid.
 - A new video means one record in `app/content/videos.json` plus a thumbnail at `app/static/images/videos/<id>.jpg`. `upload_date` and `duration` must be real ISO 8601 values (`2026-06-12T08:31:33-07:00`, `PT1M11S`) taken from the video, never invented for markup.
 - The landing hero portrait is a derived asset: `hero-portrait.jpg` is a 220×280 crop at +635+350 of `bobby-ludlam-austin-1.jpg` (face and mohawk, chin to collar), scaled 4× with `-unsharp 0x1+0.7+0.02`. Regenerate it from the source rather than editing it, and keep `hero.image_width`/`hero.image_height` in `siteContent.json` in step.
 - Thumbnails are 1280×720 JPEG and 16:9. YouTube only serves `maxresdefault` for some clips; when it does not, fetch `sddefault`/`hqdefault` and run `magick <file> -resize '1280x720^' -gravity center -extent 1280x720 -strip -quality 82 <file>`.

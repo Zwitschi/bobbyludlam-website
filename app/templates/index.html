@@ -7,7 +7,7 @@
   <nav class="social-nav" aria-label="Social media links">
     {% for link in site_meta.common.social_links %}
     {% if link.label and link.url and (link.url.startswith("https://") or link.url.startswith("http://")) %}
-    <a href="{{ link.url }}" target="_blank" rel="noopener noreferrer">{{ link.label }}</a>
+    <a href="{{ link.url }}" target="_blank" rel="noopener noreferrer">{{ icon_svg(link.url) }}{{ link.label }}</a>
     {% endif %}
     {% endfor %}
   </nav>
