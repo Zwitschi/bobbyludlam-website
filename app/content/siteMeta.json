@@ -2,13 +2,16 @@
   "common": {
     "title": "Bobby Ludlam | Austin Comedian, Writer & Artist",
     "description": "Bobby Ludlam is an Austin comedian, writer, artist, and creator working across stand-up, film, and creative projects.",
-    "image": "images/bobby-ludlam-austin-1.jpg",
+    "image": "images/social/default.jpg",
     "social_links": [
       {
         "label": "Instagram",
         "url": "https://www.instagram.com/thebobbyludlam/"
       }
-    ]
+    ],
+    "image_width": 1200,
+    "image_height": 630,
+    "image_alt": "Bobby Ludlam on a comedy stage, mohawk and sunglasses"
   },
   "keywords": [
     "Bobby Ludlam",
@@ -33,25 +36,41 @@
   "pages": {
     "biography": {
       "title": "Biography | Bobby Ludlam",
-      "description": "Bobby Ludlam is an Austin-based stand-up comedian, writer, artist, and creator working across stand-up, film, and offbeat big-idea projects."
+      "description": "Bobby Ludlam is an Austin-based stand-up comedian, writer, artist, and creator working across stand-up, film, and offbeat big-idea projects.",
+      "image": "images/social/texas.jpg",
+      "image_width": 1200,
+      "image_height": 630,
+      "image_alt": "Bobby Ludlam's Austin: honky-tonk storefront and the downtown skyline at sunset"
     },
     "portfolio": {
       "title": "Portfolio | Bobby Ludlam",
-      "description": "Stand-up sets, the Open Mic Odyssey documentary, and the Inter-dimensional Safe Space - Bobby Ludlam's work on stage and on screen."
+      "description": "Stand-up sets, the Open Mic Odyssey documentary, and the Inter-dimensional Safe Space - Bobby Ludlam's work on stage and on screen.",
+      "image": "images/social/portfolio.jpg",
+      "image_width": 1200,
+      "image_height": 630,
+      "image_alt": "Palm-lined boulevard at sunset, the artwork for Bobby Ludlam's portfolio"
     },
     "contact": {
       "title": "Contact | Bobby Ludlam",
-      "description": "Book Bobby Ludlam, or get in touch about press, collaborations, and creative projects."
+      "description": "Book Bobby Ludlam, or get in touch about press, collaborations, and creative projects.",
+      "image": "images/social/contact.jpg",
+      "image_width": 1200,
+      "image_height": 630,
+      "image_alt": "Psychedelic desert sunset with saguaro silhouettes"
     },
     "videos": {
       "title": "Videos | Bobby Ludlam",
       "description": "Watch clips from Bobby Ludlam's sets, including the Kill Tony appearance that keeps getting shared.",
-      "image": "images/videos/he-forgot-he-got-shot.jpg"
+      "image": "images/social/videos.jpg",
+      "image_width": 1200,
+      "image_height": 630,
+      "image_alt": "An empty comedy stage with a microphone and stool"
     }
   },
   "open_graph": {
     "type": "website",
-    "site_name": "Bobby Ludlam"
+    "site_name": "Bobby Ludlam",
+    "locale": "en_US"
   },
   "twitter": {
     "card": "summary_large_image"

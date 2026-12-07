@@ -5,6 +5,7 @@ import re
 from flask import Blueprint, Response, abort, current_app, render_template, request, url_for
 
 from .icons import icon_name_for_url
+from .seo import page_graph
 from .utils import (
     _load_site_content,
     _load_site_meta,
@@ -151,8 +152,47 @@ def _upload_date_display(value: str) -> str:
         return ""
 
 
+def _clip_text(text: str, limit: int) -> str:
+    """Trim at a word boundary, with an ellipsis, so titles and descriptions fit a card."""
+    text = " ".join(text.split())
+    if len(text) <= limit:
+        return text
+    head = text[: limit - 1].rsplit(" ", 1)[0].rstrip(" ,;:-")
+    return f"{head}…"
+
+
 def _video_canonical(video: dict[str, object]) -> str:
     return url_for("pages.video_watch", slug=video["slug"], _external=True)
+
+
+def _graph(
+    meta: dict[str, str],
+    site_meta: dict[str, object],
+    extra_nodes: tuple[dict[str, object], ...] = (),
+) -> dict[str, object]:
+    """Assemble the page-level @graph with absolute image and node URLs."""
+    common = site_meta.get("common")
+    common = common if isinstance(common, dict) else {}
+    open_graph = site_meta.get("open_graph")
+    open_graph = open_graph if isinstance(open_graph, dict) else {}
+    social = common.get("social_links")
+    same_as = [
+        str(link["url"])
+        for link in (social if isinstance(social, list) else [])
+        if isinstance(link, dict) and link.get("url")
+    ]
+    return page_graph(
+        canonical=str(meta["canonical"]),
+        title=str(meta["title"]),
+        description=str(meta["description"]),
+        image_url=url_for("static", filename=meta["image"], _external=True),
+        image_width=int(meta["image_width"]),
+        image_height=int(meta["image_height"]),
+        site_title=str(open_graph.get("site_name") or "Bobby Ludlam"),
+        site_description=str(common.get("description", "")),
+        same_as=same_as,
+        extra_nodes=extra_nodes,
+    )
 
 
 def _video_jsonld(video: dict[str, object], canonical: str) -> dict[str, object]:
@@ -164,7 +204,6 @@ def _video_jsonld(video: dict[str, object], canonical: str) -> dict[str, object]
     creator = video.get("creator")
     creator = creator if isinstance(creator, dict) else {}
     return {
-        "@context": "https://schema.org",
         "@type": "VideoObject",
         "name": video["title"],
         "description": video.get("description", ""),
@@ -191,10 +230,15 @@ def _video_meta(video: dict[str, object], canonical: str) -> dict[str, str]:
     thumbnail = str(video.get("thumbnail", "")) or str(
         (_load_site_meta(current_app).get("common") or {}).get("image", "")
     )
+    suffix = " | Bobby Ludlam"
+    name = _clip_text(str(video["title"]), 60 - len(suffix))
     return {
-        "title": f"{video['title']} | Bobby Ludlam",
-        "description": str(video.get("description", "")),
+        "title": f"{name}{suffix}",
+        "description": _clip_text(str(video.get("description", "")), 160),
         "image": thumbnail,
+        "image_width": 1280,
+        "image_height": 720,
+        "image_alt": f"{video['title']} video thumbnail",
         "canonical": canonical,
     }
 
@@ -259,12 +303,14 @@ def _canonical_url(page: Page) -> str:
 def _render_landing(site_content: dict[str, object], site_meta: dict[str, object]) -> str:
     page = PAGES[0]
     canonical = _canonical_url(page)
+    meta = _page_meta(site_meta, page.slug, canonical)
     return render_template(
         "index.html",
         hero=site_content["hero"],
         cards=landing_cards(site_content["pages"]),
         nav_links=nav_links(page.slug),
-        meta=_page_meta(site_meta, page.slug, canonical),
+        meta=meta,
+        graph=_graph(meta, site_meta),
     )
 
 
@@ -282,11 +328,14 @@ def _make_page_view(page: Page):
             abort(404)
 
         canonical = _canonical_url(page)
+        site_meta = _load_site_meta(current_app)
+        meta = _page_meta(site_meta, page.slug, canonical)
         context: dict[str, object] = {
             "page": page,
             "page_data": page_data,
             "nav_links": nav_links(page.slug),
-            "meta": _page_meta(_load_site_meta(current_app), page.slug, canonical),
+            "meta": meta,
+            "graph": _graph(meta, site_meta),
         }
         if page.template == "videos.html":
             videos = _load_videos(current_app)
@@ -315,6 +364,8 @@ def video_watch(slug: str) -> str:
         abort(404)
 
     canonical = _video_canonical(video)
+    site_meta = _load_site_meta(current_app)
+    meta = _video_meta(video, canonical)
     return render_template(
         "video.html",
         page=Page(slug=f"videos/{slug}", label="Videos", template="video.html"),
@@ -331,10 +382,10 @@ def video_watch(slug: str) -> str:
                 str(video.get("upload_date", ""))
             ),
         },
-        video_jsonld=_video_jsonld(video, canonical),
+        graph=_graph(meta, site_meta, extra_nodes=(_video_jsonld(video, canonical),)),
         videos_href=page_href("videos", f"videos/{slug}"),
         nav_links=nav_links(f"videos/{slug}"),
-        meta=_video_meta(video, canonical),
+        meta=meta,
         og_type="video.other",
     )
 

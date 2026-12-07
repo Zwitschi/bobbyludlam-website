@@ -207,7 +207,13 @@ Each page has its own save button. Saving content does not affect metadata dirty
 
 All site content and metadata is stored in JSON files under `app/content/`. The admin UI provides a visual editor — no need to hand-edit source templates. Changes are held in-memory until explicitly saved via the save button. The live preview renders the current in-memory state without requiring a page reload.
 
-The `common` object in `siteMeta.json` is the source of the sitewide title, description, image, and social links. A page without a `pages.<slug>` entry inherits all of it; an override replaces only the fields it names. Those values feed the page metadata and Person JSON-LD; `common.social_links` also supplies the header links and JSON-LD `sameAs` URLs. Open Graph type/site name and `twitter.card` remain separate values; the Twitter card defaults to `summary_large_image`.
+The `common` object in `siteMeta.json` is the source of the sitewide title, description, image, and social links. A page without a `pages.<slug>` entry inherits all of it; an override replaces only the fields it names.
+
+### Metadata and sharing
+
+Every page emits OpenGraph and Twitter card tags — title, description, `og:type`, `og:locale`, canonical, and a 1200×630 image with declared width, height, alt, and `secure_url` — plus one JSON-LD `@graph` containing `Person`, `WebSite`, and a `WebPage` node. Watch pages swap the card for their 1280×720 video thumbnail and add a `VideoObject` to the graph.
+
+The cards live in `app/static/images/social/` and are built from the page's background art; `default.jpg` blends the portrait into the stage illustration. A page's card, dimensions, and alt text are the `image*` fields in `siteMeta.json`. Those values feed the page metadata and Person JSON-LD; `common.social_links` also supplies the header links and JSON-LD `sameAs` URLs. Open Graph type/site name and `twitter.card` remain separate values; the Twitter card defaults to `summary_large_image`.
 
 ## Deployment
 

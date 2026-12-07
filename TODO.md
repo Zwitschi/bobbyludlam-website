@@ -1,7 +1,7 @@
 # TODO
 
-Current focus: `T16` — OpenGraph metadata is present but the preview image is the wrong shape and the graph is
-thin. `T11` and `T13` stay open behind it.
+Current focus: `T16/W6` — the metadata and graph work is built on `feat/opengraph`; only the live debugger pass
+remains, after the merge. `T11` and `T13` stay open behind it.
 
 Markers in use: `[ ]` open, `[A]` active, `[B]` blocked, `[C]` decision needed, `[D]` deferred,
 `[x]` done with the proving command.
@@ -70,13 +70,13 @@ Gaps that matter, in order of how a share looks:
 5. **The video index has no video-flavoured card** — it shares the site photo even though the stage art exists.
 6. **No `twitter:site`/`twitter:creator`** because no handle is known; leave absent rather than invent one.
 
-- [ ] W1: build 1200×630 social cards from existing art with ImageMagick, committed under `app/static/images/social/` — one generic card plus one per page (`biography`, `portfolio`, `videos`, `contact`), and a crop of the video thumbnail for watch pages. Proof: `identify` reports 1200×630 for every file and `du -sh` stays under 1 MB.
-- [ ] W2: carry the card path, width, height, and alt text through `_page_meta()` and `siteMeta.json` (`common` plus `pages.<slug>`), so the template never guesses.
-- [ ] W3: complete the head — `og:image:width`, `og:image:height`, `og:image:alt`, `og:image:secure_url`, `og:locale`, `twitter:image:alt`; keep `og:type`, `og:url`, canonical, and `twitter:card` as they are.
-- [ ] W4: decide the graph shape and record the decision: `@graph` with `Person` (`@id` `#person`), `WebSite` (`#website`), and a per-page `WebPage`/`ProfilePage` node with `isPartOf`, `about`, `primaryImageOfPage`; keep `VideoObject` on watch pages with `isPartOf` pointing at the page. Recommended: yes, and no `SearchAction`, because the site has no search.
-- [ ] W5: metadata test — for every route in `PAGES`, assert the required OpenGraph and Twitter properties exist, that URLs are absolute, that `<title>` and description are non-empty and under 60/160 characters, and that each declared image file exists with the declared dimensions.
-- [ ] W6: validation runbook in `docs/` — after the deploy, run the live URLs through the Facebook Sharing Debugger, LinkedIn Post Inspector, and the Twitter/X card validator, and record what each reported in `DONE.md`. These tools cannot see a branch, so this step waits for the merge.
-- [ ] W7: document the rules in `AGENTS.md` — 1200×630, absolute URLs, dimensions declared, no invented Twitter handle — and the trap that multi-line meta tags break naive grep.
+- [x] W1: build 1200×630 social cards from existing art with ImageMagick, committed under `app/static/images/social/` — one generic card plus one per page (`biography`, `portfolio`, `videos`, `contact`), and a crop of the video thumbnail for watch pages. Proof: `identify` reports 1200×630 for every file and `du -sh` stays under 1 MB.
+- [x] W2: carry the card path, width, height, and alt text through `_page_meta()` and `siteMeta.json` (`common` plus `pages.<slug>`), so the template never guesses.
+- [x] W3: complete the head — `og:image:width`, `og:image:height`, `og:image:alt`, `og:image:secure_url`, `og:locale`, `twitter:image:alt`; keep `og:type`, `og:url`, canonical, and `twitter:card` as they are.
+- [x] W4: decide the graph shape and record the decision: `@graph` with `Person` (`@id` `#person`), `WebSite` (`#website`), and a per-page `WebPage`/`ProfilePage` node with `isPartOf`, `about`, `primaryImageOfPage`; keep `VideoObject` on watch pages with `isPartOf` pointing at the page. Recommended: yes, and no `SearchAction`, because the site has no search.
+- [x] W5: metadata test — for every route in `PAGES`, assert the required OpenGraph and Twitter properties exist, that URLs are absolute, that `<title>` and description are non-empty and under 60/160 characters, and that each declared image file exists with the declared dimensions.
+- [ ] W6: validation runbook in `docs/` — waits for the deploy, since the debuggers cannot see a branch. Blocked by the merge; unblocks after `main` publishes. — after the deploy, run the live URLs through the Facebook Sharing Debugger, LinkedIn Post Inspector, and the Twitter/X card validator, and record what each reported in `DONE.md`. These tools cannot see a branch, so this step waits for the merge.
+- [x] W7: document the rules in `AGENTS.md` — 1200×630, absolute URLs, dimensions declared, no invented Twitter handle — and the trap that multi-line meta tags break naive grep.
 
 ## T13 - the admin stylesheet still carries the old look
 

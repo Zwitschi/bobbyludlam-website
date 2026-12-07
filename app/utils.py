@@ -288,10 +288,23 @@ def _page_meta(meta: dict[str, object], slug: str, canonical: str) -> dict[str, 
         fallback = common.get(field)
         return fallback if isinstance(fallback, str) else ""
 
+    def pick_int(field: str, default: int) -> int:
+        value = override.get(field)
+        if isinstance(value, int) and value > 0:
+            return value
+        fallback = common.get(field)
+        if isinstance(fallback, int) and fallback > 0:
+            return fallback
+        return default
+
+    title = pick("title")
     return {
-        "title": pick("title"),
+        "title": title,
         "description": pick("description"),
         "image": pick("image"),
+        "image_width": pick_int("image_width", 1200),
+        "image_height": pick_int("image_height", 630),
+        "image_alt": pick("image_alt") or title,
         "canonical": canonical,
     }
 

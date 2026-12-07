@@ -3,12 +3,6 @@
 {# Watch page: one video, in the server-rendered HTML, with VideoObject markup in the head.
    Google's rules that shape this file: the iframe must load without a user action, the video must
    not be hidden behind other elements, and name/thumbnailUrl/uploadDate are required. #}
-{% block meta_jsonld %}{{ super() }}
-<script type="application/ld+json">
-  {{ video_jsonld | tojson }}
-</script>
-{% endblock %}
-
 {% block content %}
 <header class="hero page-hero">
   <h1>{{ video.title }}</h1>

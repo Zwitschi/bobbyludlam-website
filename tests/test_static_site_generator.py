@@ -27,11 +27,12 @@ def test_generate_static_site_writes_rendered_pages(tmp_path: Path) -> None:
     assert (result / ".nojekyll").exists()
     assert "Bobby Ludlam" in index_html
     assert 'href="static/css/site.css"' in index_html
-    assert 'static/images/bobby-ludlam-austin-1.jpg' in index_html
+    assert 'static/images/social/default.jpg' in index_html
     assert 'href="portfolio/"' in index_html
     assert "Open Mic Odyssey" in portfolio_html
     assert 'href="../static/css/site.css"' in portfolio_html
     assert 'src="../static/images/safe_space_concept_03.png"' in portfolio_html
+    assert 'static/images/social/portfolio.jpg' in portfolio_html
     assert '<iframe width="560" height="315" src="https://www.youtube.com/embed/KZcnEGG-WDw?si=HKPK1q2r4E3xFmyZ"' in portfolio_html
     assert "&lt;iframe" not in portfolio_html
     assert 'href="../biography/"' in portfolio_html

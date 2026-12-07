@@ -3,6 +3,7 @@ import app.utils as app_module
 import base64
 from datetime import datetime
 import re
+from urllib.parse import urlparse
 
 import pytest
 import json
@@ -31,7 +32,7 @@ def test_homepage_renders_landing_page() -> None:
     assert '<a class="landing-card" href="biography/">' in html
     assert '<a class="landing-card" href="portfolio/">' in html
     assert '<a class="landing-card" href="contact/">' in html
-    assert "/static/images/bobby-ludlam-austin-1.jpg" in html
+    assert "/static/images/social/default.jpg" in html
     assert "bobby_ludlam_austin" not in html
     assert "#portfolio" not in html
     assert '<section class="content-section"' not in html
@@ -126,14 +127,18 @@ def test_homepage_renders_social_links_from_common_metadata(tmp_path, monkeypatc
     head_html = html.split("</head>", 1)[0]
     jsonld_source = head_html.split(
         '<script type="application/ld+json">', 1)[1].split("</script>", 1)[0]
-    jsonld = json.loads(jsonld_source)
+    graph = json.loads(jsonld_source)
 
-    assert jsonld["@context"] == "https://schema.org"
-    assert jsonld["@type"] == "Person"
-    assert jsonld["name"] == 'Bobby "The Comedian"'
-    assert jsonld["description"] == "A creator <and> writer"
-    assert jsonld["image"] == "http://localhost/static/images/social-profile.jpg"
-    assert jsonld["sameAs"] == ["https://social.example/profile"]
+    assert graph["@context"] == "https://schema.org"
+    nodes = {node["@type"]: node for node in graph["@graph"]}
+    assert set(nodes) == {"Person", "WebSite", "WebPage"}
+    assert nodes["Person"]["name"] == "Bobby Ludlam"
+    assert nodes["WebSite"]["publisher"] == {"@id": nodes["Person"]["@id"]}
+    assert nodes["WebPage"]["description"] == "A creator <and> writer"
+    assert nodes["WebPage"]["isPartOf"] == {"@id": nodes["WebSite"]["@id"]}
+    assert nodes["Person"]["sameAs"] == ["https://social.example/profile"]
+    assert nodes["Person"]["image"]["url"] == (
+        "http://localhost/static/images/social-profile.jpg")
 
 
 def test_site_meta_drops_legacy_duplicate_fields() -> None:
@@ -371,7 +376,10 @@ def test_video_watch_page_has_videoobject_structured_data() -> None:
         for block in re.findall(
             r'<script type="application/ld\+json">(.*?)</script>', html, re.S)
     ]
-    video = next(block for block in blocks if block.get("@type") == "VideoObject")
+    nodes = [node for block in blocks for node in block.get("@graph", [block])]
+    video = next(node for node in nodes if node.get("@type") == "VideoObject")
+    page_node = next(node for node in nodes if node.get("@type") == "WebPage")
+    assert video["isPartOf"] == {"@id": page_node["@id"]}
 
     assert video["name"]
     assert video["thumbnailUrl"][0].startswith("http")
@@ -430,6 +438,7 @@ def test_landing_hero_shows_the_portrait() -> None:
 
     assert 'class="hero-image"' in home
     assert "/static/images/hero-portrait.jpg" in home
+    assert "/static/images/social/default.jpg" in home
     assert 'alt="Bobby Ludlam, mohawk and sunglasses, in Austin, Texas"' in home
     assert 'class="hero-image"' not in biography
 
@@ -546,6 +555,80 @@ def test_youtube_icon_on_channel_links() -> None:
     watch = client.get("/videos/he-forgot-he-got-shot/").get_data(as_text=True)
     assert "channel-link" in watch
     assert "M23.498" in watch
+
+
+META_TAG = re.compile(
+    r'<meta\s+(?:property|name)="([^"]+)"\s+content="([^"]*)"\s*/?>', re.I | re.S)
+
+
+def _jpeg_dimensions(path: Path) -> tuple[int, int] | None:
+    data = path.read_bytes()
+    index = 2
+    while index < len(data) - 9:
+        if data[index] != 0xFF:
+            index += 1
+            continue
+        marker = data[index + 1]
+        if marker in (0xC0, 0xC1, 0xC2, 0xC3):
+            height = int.from_bytes(data[index + 5:index + 7], "big")
+            width = int.from_bytes(data[index + 7:index + 9], "big")
+            return width, height
+        if marker in (0xD8, 0xD9) or 0xD0 <= marker <= 0xD7:
+            index += 2
+            continue
+        segment = int.from_bytes(data[index + 2:index + 4], "big")
+        index += 2 + segment
+    return None
+
+
+@pytest.mark.parametrize("path", [
+    "/",
+    "/biography/",
+    "/portfolio/",
+    "/videos/",
+    "/videos/he-forgot-he-got-shot/",
+    "/contact/",
+])
+def test_every_page_ships_a_complete_social_card(path: str) -> None:
+    html = app.test_client().get(path).get_data(as_text=True)
+    metas = {m.group(1): m.group(2) for m in META_TAG.finditer(html)}
+
+    required = (
+        "og:title", "og:description", "og:type", "og:site_name", "og:locale",
+        "og:url", "og:image", "og:image:secure_url", "og:image:type",
+        "og:image:width", "og:image:height", "og:image:alt",
+        "twitter:card", "twitter:title", "twitter:description",
+        "twitter:image", "twitter:image:alt",
+    )
+    for key in required:
+        assert metas.get(key), f"{path} is missing {key}"
+
+    canonical = re.search(r'<link rel="canonical" href="([^"]+)"', html)
+    assert canonical and canonical.group(1) == metas["og:url"]
+    assert metas["og:url"].startswith("http")
+    assert metas["og:image"].startswith("http")
+    assert metas["og:image"] == metas["og:image:secure_url"]
+
+    assert len(metas["og:title"]) <= 60, metas["og:title"]
+    assert 50 <= len(metas["og:description"]) <= 160, metas["og:description"]
+    assert metas["og:image:alt"]
+    assert metas["twitter:image:alt"] == metas["og:image:alt"]
+
+    relative = urlparse(metas["og:image"]).path.removeprefix("/static/")
+    card = Path(app.root_path) / "static" / relative
+    assert card.exists(), card
+    assert _jpeg_dimensions(card) == (
+        int(metas["og:image:width"]), int(metas["og:image:height"])), card
+
+
+def test_video_page_metadata_fits_a_card() -> None:
+    from app.pages import _video_meta
+
+    for video in app_module._load_videos(app):
+        meta = _video_meta(video, "http://localhost/videos/x/")
+        assert len(meta["title"]) <= 60, meta["title"]
+        assert meta["title"].endswith("| Bobby Ludlam")
+        assert 40 <= len(meta["description"]) <= 160, meta["description"]
 
 
 def test_unknown_page_slug_returns_404() -> None:

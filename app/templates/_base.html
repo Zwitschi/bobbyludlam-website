@@ -4,7 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     {% set og = site_meta.open_graph %} {% set twitter = site_meta.twitter %} {%
-    set jsonld = site_meta.jsonld %} {% set common = site_meta.common or {} %}
+    set common = site_meta.common or {} %} {% set image_url = url_for('static',
+    filename=meta.image, _external=True) %}
     {% block title %}
     <title>{{ meta.title }}</title>
     {% endblock %} {% block meta_description %}
@@ -16,32 +17,27 @@
     <meta property="og:description" content="{{ meta.description }}" />
     <meta property="og:type" content="{{ og_type or og.type }}" />
     <meta property="og:site_name" content="{{ og.site_name }}" />
+    <meta property="og:locale" content="{{ og.locale or 'en_US' }}" />
     <meta property="og:url" content="{{ meta.canonical }}" />
-    <meta
-      property="og:image"
-      content="{{ url_for('static', filename=meta.image, _external=True) }}"
-    />
+    <meta property="og:image" content="{{ image_url }}" />
+    <meta property="og:image:secure_url" content="{{ image_url }}" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="{{ meta.image_width }}" />
+    <meta property="og:image:height" content="{{ meta.image_height }}" />
+    <meta property="og:image:alt" content="{{ meta.image_alt }}" />
     <link rel="canonical" href="{{ meta.canonical }}" />
     {% endblock %} {% block meta_twitter %}
     <meta name="twitter:card" content="{{ twitter.card }}" />
     <meta name="twitter:title" content="{{ meta.title }}" />
     <meta name="twitter:description" content="{{ meta.description }}" />
-    <meta
-      name="twitter:image"
-      content="{{ url_for('static', filename=meta.image, _external=True) }}"
-    />
+    <meta name="twitter:image" content="{{ image_url }}" />
+    <meta name="twitter:image:alt" content="{{ meta.image_alt }}" />
     {% endblock %} {% block meta_jsonld %}
+    {% if graph %}
     <script type="application/ld+json">
-      {{ {
-        "@context": jsonld["@context"],
-        "@type": jsonld["@type"],
-        "name": common.title,
-        "description": common.description,
-        "image": url_for("static", filename=common.image, _external=True),
-        "url": meta.canonical,
-        "sameAs": common.social_links | map(attribute="url") | list
-      } | tojson }}
+      {{ graph | tojson }}
     </script>
+    {% endif %}
     {% endblock %}
     <link
       rel="stylesheet"
