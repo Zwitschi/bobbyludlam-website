@@ -1,18 +1,19 @@
-/* Public site styles: flat surfaces, 1px borders, one radius, no glow or gradients.
-   Rules for changes: no gradients, no backdrop-filter, no shadows, no pill shapes, no uppercase kickers.
-   See AGENTS.md, "Conventions". */
+/* Public site styles.
+   Rules for changes: no neon glow and no text-shadow; no backdrop-filter; light radii from the two tokens
+   below, never a ladder; gradients are allowed for washes and header bands. See AGENTS.md, "Conventions". */
 
 :root {
-  --bg: #0b0e13;
-  --panel: #12161d;
-  --panel-raised: #171c25;
-  --border: #2a3240;
-  --text: #eef1f6;
-  --muted: #9aa4b2;
-  --accent: #7dd3fc;
-  --accent-strong: #38bdf8;
-  --accent-warm: #fda4af;
-  --radius: 6px;
+  --bg: #0a0d10;
+  --panel: #12171c;
+  --panel-raised: #171d24;
+  --border: #2b343d;
+  --text: #eef2f5;
+  --muted: #9dabb6;
+  --accent: #e6b880;
+  --accent-strong: #f4d3a4;
+  --accent-cool: #86bcc7;
+  --radius: 10px;
+  --radius-sm: 6px;
 }
 
 *,
@@ -27,11 +28,18 @@ html {
 
 body {
   margin: 0;
+  min-height: 100vh;
   color: var(--text);
   font-family: "Avenir Next", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
   font-weight: 500;
   line-height: 1.6;
   background-color: var(--bg);
+  background-image:
+    linear-gradient(180deg, rgba(10, 13, 16, 0.9), rgba(10, 13, 16, 0.97)),
+    url("../images/backgrounds/backstage-wall.webp");
+  background-attachment: fixed;
+  background-size: cover;
+  background-position: center;
   overflow-x: hidden;
 }
 
@@ -70,11 +78,21 @@ button:focus-visible {
   border-radius: var(--radius);
 }
 
+/* Landing hero: text block and portrait are separate flex items, so the portrait can shrink
+   without squeezing the text column. */
 .hero {
-  display: grid;
-  gap: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.75rem;
   padding: 1.75rem 1.5rem;
-  align-content: center;
+}
+
+.hero-text {
+  flex: 1 1 22rem;
+  min-width: 0;
+  display: grid;
+  gap: 0.75rem;
 }
 
 .hero-lead {
@@ -83,7 +101,32 @@ button:focus-visible {
   color: var(--muted);
 }
 
-/* Site navigation: rectangular links, current page marked by border and background. */
+.hero-image {
+  flex: 0 0 auto;
+  width: clamp(7.5rem, 15vw, 12rem);
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+/* Section pages have no portrait: text flows in one column. */
+.page-hero {
+  display: grid;
+  gap: 0.6rem;
+  padding: 1.5rem 1.25rem;
+  background-image:
+    linear-gradient(
+      100deg,
+      rgba(12, 16, 20, 0.95) 0%,
+      rgba(12, 16, 20, 0.82) 55%,
+      rgba(12, 16, 20, 0.55) 100%
+    ),
+    url("../images/backgrounds/venue-night.webp");
+  background-size: cover;
+  background-position: center;
+}
+
+/* Site navigation: rectangular links with a light radius, current page marked by border and fill. */
 .site-nav,
 .section-nav {
   display: flex;
@@ -101,8 +144,8 @@ button:focus-visible {
   min-height: 2.75rem;
   padding: 0.5rem 0.95rem;
   border: 1px solid var(--border);
-  border-radius: 0;
-  background-color: transparent;
+  border-radius: var(--radius-sm);
+  background-color: rgba(10, 13, 16, 0.7);
   color: var(--text);
   font-size: 0.95rem;
   text-decoration: none;
@@ -127,7 +170,7 @@ button:focus-visible {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.25rem;
 }
 
 .social-nav a {
@@ -136,7 +179,7 @@ button:focus-visible {
   min-height: 2.5rem;
   padding: 0.4rem 0.75rem;
   border: 1px solid var(--border);
-  border-radius: 0;
+  border-radius: var(--radius-sm);
   color: var(--muted);
   font-size: 0.9rem;
   text-decoration: none;
@@ -159,53 +202,25 @@ h3 {
 
 h1 {
   margin: 0;
-  max-width: 30ch;
-  font-size: clamp(2.1rem, 5vw, 3.2rem);
+  max-width: 24ch;
+  font-size: clamp(1.9rem, 4vw, 2.9rem);
 }
 
 h2 {
   margin: 0 0 0.5rem;
-  font-size: clamp(1.35rem, 2.6vw, 1.7rem);
+  font-size: clamp(1.3rem, 2.4vw, 1.6rem);
 }
 
 h3 {
   margin: 0 0 0.4rem;
-  font-size: clamp(1.1rem, 2vw, 1.3rem);
+  font-size: clamp(1.05rem, 1.9vw, 1.25rem);
 }
 
 .intro {
   margin: 0;
   max-width: 46rem;
-  font-size: clamp(1.1rem, 1.6vw, 1.25rem);
+  font-size: clamp(1.05rem, 1.5vw, 1.2rem);
   color: var(--muted);
-}
-
-.hero-image {
-  width: min(100%, 32rem);
-  max-width: 100%;
-  height: auto;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-}
-
-@media (min-width: 721px) {
-  .hero {
-    grid-template-columns: minmax(0, 1fr) auto;
-    column-gap: 2rem;
-    align-items: center;
-  }
-
-  .hero-lead,
-  .hero h1,
-  .hero .intro {
-    grid-column: 1;
-  }
-
-  .hero-image {
-    grid-column: 2;
-    grid-row: 1 / span 3;
-    justify-self: end;
-  }
 }
 
 .content-section {
@@ -227,7 +242,7 @@ h3 {
   width: 100%;
   max-width: 100%;
   height: auto;
-  border-radius: 0;
+  border-radius: var(--radius-sm);
 }
 
 .content-figure figcaption {
@@ -267,6 +282,11 @@ h3 {
   max-width: 56rem;
   text-align: center;
   color: var(--muted);
+  background-image: linear-gradient(
+    180deg,
+    var(--panel) 0%,
+    #0f1317 100%
+  );
 }
 
 .site-footer p {
@@ -275,10 +295,6 @@ h3 {
 
 .site-footer p + p {
   margin-top: 0.4rem;
-}
-
-.page-hero {
-  padding: 1.5rem 1.25rem;
 }
 
 /* Landing cards: a flat grid of links. */
@@ -300,7 +316,7 @@ h3 {
 
 .landing-card h2 {
   margin: 0;
-  font-size: clamp(1.25rem, 2.2vw, 1.5rem);
+  font-size: clamp(1.2rem, 2.1vw, 1.45rem);
 }
 
 .landing-card p {
@@ -401,22 +417,20 @@ h3 {
     min-height: 44px;
   }
 
-  .hero,
+  .hero {
+    gap: 0.85rem;
+    padding: 0.85rem;
+  }
+
+  .hero-image {
+    width: clamp(6.5rem, 30vw, 9rem);
+  }
+
   .content-section,
   .site-footer,
   .landing-card,
   .page-hero {
     padding: 0.85rem;
-  }
-
-  .hero {
-    gap: 0.6rem;
-  }
-
-  .hero-image {
-    width: min(100%, 22rem);
-    margin-inline: auto;
-    justify-self: center;
   }
 
   .content-section {

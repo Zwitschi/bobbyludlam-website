@@ -1,7 +1,7 @@
 # TODO
 
-Current focus: `T12/W8` — the flat restyle is built on `feat/de-ai-ui` and waiting for a browser review.
-`T11` and `T13` stay open behind it.
+Current focus: `T12/W8` — the flat restyle plus the `T14` revision are on `feat/de-ai-ui`, waiting for a browser
+review. `T11` and `T13` stay open behind it.
 
 Markers in use: `[ ]` open, `[A]` active, `[B]` blocked, `[C]` decision needed, `[D]` deferred,
 `[x]` done with the proving command.
@@ -37,6 +37,22 @@ with no glow, which I would note in the CSS as an intentional exception.
 - [x] W7: un-nest the framed figure on `/portfolio/` — image plus caption, no inner panel, so nothing is a card inside a card.
 - [A] W8: verify and review — automated part done: `.venv/bin/python -m pytest -q` reports 40 passed, the export rebuilt, and a class audit shows every class in `build/` is styled and no banned declaration survives. Browser screenshots are not possible on this machine (no headless browser), so the visual check is the user's review on `feat/de-ai-ui`; still open until that happens.
 - [x] W9: write the rule into `AGENTS.md` conventions — flat opaque surfaces, 1px borders, no glow/gradient/glass/pill/kicker — so the next edit does not bring it back.
+
+## T14 - revise the visual direction
+
+Goal: the flat pass was too plain. Keep it readable, but give the site a palette, generated texture, light
+radii, and a hero that does not crush its own text.
+
+Two of the `de-ai-ui` bans are deliberately overridden here at the user's request: gradients are used again
+(body wash, page-header band, footer), and radii are light rather than square. Neon glow, glass, pills, and
+kickers stay gone.
+
+- [x] W1: light radii — `--radius: 10px` for panels, cards and the player, `--radius-sm: 6px` for nav links and images; no 30/20/14 ladder.
+- [x] W2: a palette instead of one accent — slate panels, warm amber accent (`#e6b880`), muted teal for secondary text, all checked against the background images for contrast.
+- [x] W3: generated backgrounds — ComfyUI (`Krea 2 Turbo`, 1920×1080, 8 steps) produced the backstage brick wall and the night venue; committed as `backstage-wall.webp` (95 KB) and `venue-night.webp` (143 KB) under `app/static/images/backgrounds/`.
+- [x] W4: gradients allowed, glow still banned — the body uses a dark overlay over the brick; `.page-hero` uses a left-to-right wash over the venue photo; the footer has a subtle vertical gradient. No `text-shadow`, no `@keyframes`, no `box-shadow`.
+- [x] W5: hero layout rebuilt with flex — `.hero-text` (`flex: 1 1 22rem; min-width: 0`) and `.hero-image` (`flex: 0 0 auto; width: clamp(7.5rem, 15vw, 12rem)`) are siblings, so the portrait shrinks instead of squeezing the copy; `.page-hero` is a single-column grid.
+- [x] W6: documentation — `AGENTS.md` records the radii tokens, the gradient allowance, the glow ban, and how the backgrounds were generated.
 
 ## T13 - the admin stylesheet still carries the old look
 
