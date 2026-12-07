@@ -213,12 +213,31 @@ body[data-page="contact"] .page-hero {
 .site-nav a.nav-icon {
   flex: 0 0 auto;
   padding-inline: 0.7rem;
+  color: var(--text);
 }
 
 .site-nav a[aria-current="page"] {
   background-color: var(--panel-raised);
   border-color: var(--accent);
   color: var(--text);
+}
+
+/* Brand icons: inline SVG sized to the text, painted with the link's own colour.
+   Without `fill: currentColor` an <svg> defaults to solid black. */
+.icon {
+  width: 1em;
+  height: 1em;
+  flex: 0 0 auto;
+  fill: currentColor;
+  vertical-align: -0.125em;
+}
+
+.site-footer a,
+.channel-link,
+.video-meta a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
 }
 
 h1,

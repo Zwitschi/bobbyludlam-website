@@ -54,6 +54,7 @@ depends on GitHub and the shapes cannot drift under us.
 - [x] W6: Instagram moved out of the landing hero and into the site navigation as the last item, after Contact, icon only with `aria-label` and `title`; the old `.social-nav` markup and rules are gone.
 - [x] W7: the Contact page's Instagram link now shows the mark — brand links inside JSON content are decorated in `_content_segment_markdown`, so any Instagram or YouTube link in copy carries its glyph without hand-written markup.
 - [x] W8: footer alignment fixed — the links row is a wrapping flexbox (`.footer-row`) with the separators as elements, so the icon and the label share one baseline instead of drifting against the pipe characters.
+- [x] W9: icons were invisible — the `.icon` rule (`width/height: 1em`, `fill: currentColor`) had been deleted along with the old `.social-nav` block, so every SVG fell back to its default solid black at default size. Restored next to the link-alignment rules, and `test_icon_style_is_defined_in_the_stylesheet` now fails if the class loses its paint or size.
 - [C] W5: review and merge — the icons are on `feat/brand-icons`; question: do the placements read right now that Instagram sits in the nav and on the contact page? Recommended: merge, then treat any further icon as a new request.
 
 ## T13 - the admin stylesheet still carries the old look

@@ -496,6 +496,20 @@ def test_brand_icons_sit_on_brand_links_only() -> None:
     assert "openmicodyssey" not in footer
 
 
+def test_icon_style_is_defined_in_the_stylesheet() -> None:
+    # The templates emit <svg class="icon">, so the stylesheet has to paint and size it.
+    # Without this rule an SVG falls back to solid black at its default size.
+    css = (
+        Path(app.root_path) / "static" / "css" / "site.css"
+    ).read_text(encoding="utf-8")
+
+    assert ".icon {" in css
+    block = css.split(".icon {", 1)[1].split("}", 1)[0]
+    assert "fill: currentColor" in block
+    assert "width: 1em" in block
+    assert "height: 1em" in block
+
+
 def test_instagram_rides_in_the_nav_after_contact() -> None:
     html = app.test_client().get("/").get_data(as_text=True)
     nav = html.split('<nav class="site-nav section-nav"',
