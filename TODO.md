@@ -1,6 +1,7 @@
 # TODO
 
-Current focus: `T11` — the sitemap still lists 54 thumbnails. `T13` (the admin stylesheet) is the next decision.
+Current focus: `T16` — OpenGraph metadata is present but the preview image is the wrong shape and the graph is
+thin. `T11` and `T13` stay open behind it.
 
 Markers in use: `[ ]` open, `[A]` active, `[B]` blocked, `[C]` decision needed, `[D]` deferred,
 `[x]` done with the proving command.
@@ -36,6 +37,46 @@ with no glow, which I would note in the CSS as an intentional exception.
 - [x] W7: un-nest the framed figure on `/portfolio/` — image plus caption, no inner panel, so nothing is a card inside a card.
 - [A] W8: verify and review — automated part done: `.venv/bin/python -m pytest -q` reports 40 passed, the export rebuilt, and a class audit shows every class in `build/` is styled and no banned declaration survives. Browser screenshots are not possible on this machine (no headless browser), so the visual check is the user's review on `feat/de-ai-ui`; still open until that happens.
 - [x] W9: write the rule into `AGENTS.md` conventions — flat opaque surfaces, 1px borders, no glow/gradient/glass/pill/kicker — so the next edit does not bring it back.
+
+## T16 - OpenGraph and structured data audit
+
+Goal: a shared link renders a proper card — correct title, a real description, and a 1.91:1 image — and the
+JSON-LD describes the page rather than one generic Person.
+
+Audit run 2026-12-07 against the live site. Two things to know before reading it: `og:image` is emitted on
+several lines, so a single-line regex reports it missing when it is there (my first pass did exactly that);
+and the export builds absolute URLs from `--site-url`, so local renders show `http://localhost`.
+
+| Property | `/` | `/biography/` | `/portfolio/` | `/videos/` | watch page | `/contact/` |
+| --- | --- | --- | --- | --- | --- | --- |
+| `<title>` | 47 ch | 24 ch | 24 ch | 21 ch | unique | 22 ch |
+| `meta description` | 117 ch | 140 ch | 131 ch | 99 ch | video copy | 86 ch |
+| `og:title` / `og:description` | yes | yes | yes | yes | yes | yes |
+| `og:url` + canonical | yes | yes | yes | yes | yes | yes |
+| `og:type` | `website` | `website` | `website` | `website` | `video.other` | `website` |
+| `og:image` | 1254×1254 | same | same | same | 1280×720 thumb | same |
+| `og:image:width/height/alt` | no | no | no | no | no | no |
+| `og:locale` | no | no | no | no | no | no |
+| `twitter:card` | `summary_large_image` | yes | yes | yes | yes | yes |
+| `twitter:image` / `:alt` | yes / no | yes / no | yes / no | yes / no | yes / no | yes / no |
+| JSON-LD | `Person` | `Person` | `Person` | `Person` | `Person` + `VideoObject` | `Person` |
+
+Gaps that matter, in order of how a share looks:
+
+1. **Image shape.** Every page except watch pages shares one square 1254×1254 photo. Card renderers crop to 1.91:1, so the subject gets cut somewhere unpredictable. 1200×630 is the size to ship.
+2. **No declared image dimensions or alt.** Without `og:image:width/height` a slow fetcher may render an empty card; without `og:image:alt` the card has no description for screen readers.
+3. **No `og:locale`**, no `twitter:image:alt`.
+4. **The graph is one `Person` per page**, built from the sitewide `common` values, with no `@id`, no `WebSite`, no `WebPage`/`ProfilePage` node and no `isPartOf`. Nothing is *wrong*, but a page is not described as a page.
+5. **The video index has no video-flavoured card** — it shares the site photo even though the stage art exists.
+6. **No `twitter:site`/`twitter:creator`** because no handle is known; leave absent rather than invent one.
+
+- [ ] W1: build 1200×630 social cards from existing art with ImageMagick, committed under `app/static/images/social/` — one generic card plus one per page (`biography`, `portfolio`, `videos`, `contact`), and a crop of the video thumbnail for watch pages. Proof: `identify` reports 1200×630 for every file and `du -sh` stays under 1 MB.
+- [ ] W2: carry the card path, width, height, and alt text through `_page_meta()` and `siteMeta.json` (`common` plus `pages.<slug>`), so the template never guesses.
+- [ ] W3: complete the head — `og:image:width`, `og:image:height`, `og:image:alt`, `og:image:secure_url`, `og:locale`, `twitter:image:alt`; keep `og:type`, `og:url`, canonical, and `twitter:card` as they are.
+- [ ] W4: decide the graph shape and record the decision: `@graph` with `Person` (`@id` `#person`), `WebSite` (`#website`), and a per-page `WebPage`/`ProfilePage` node with `isPartOf`, `about`, `primaryImageOfPage`; keep `VideoObject` on watch pages with `isPartOf` pointing at the page. Recommended: yes, and no `SearchAction`, because the site has no search.
+- [ ] W5: metadata test — for every route in `PAGES`, assert the required OpenGraph and Twitter properties exist, that URLs are absolute, that `<title>` and description are non-empty and under 60/160 characters, and that each declared image file exists with the declared dimensions.
+- [ ] W6: validation runbook in `docs/` — after the deploy, run the live URLs through the Facebook Sharing Debugger, LinkedIn Post Inspector, and the Twitter/X card validator, and record what each reported in `DONE.md`. These tools cannot see a branch, so this step waits for the merge.
+- [ ] W7: document the rules in `AGENTS.md` — 1200×630, absolute URLs, dimensions declared, no invented Twitter handle — and the trap that multi-line meta tags break naive grep.
 
 ## T13 - the admin stylesheet still carries the old look
 
