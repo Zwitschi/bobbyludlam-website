@@ -22,7 +22,22 @@ browser ──► Cloudflare (proxied zone) ──► Netlify edge ──► bui
 ```
 
 Netlify owns the build and the deploy; the repository owns the app and the configuration. The output is
-the same `build/` tree the script produces locally.
+the same `build/` tree the script produces locally:
+
+```text
+build/
+  index.html              landing page
+  biography/index.html    one directory per page, from the PAGES registry
+  portfolio/index.html
+  contact/index.html
+  videos/index.html       video index
+  videos/<slug>/index.html  watch page with VideoObject markup
+  static/                 css, js, images (including videos/ thumbnails)
+  robots.txt  sitemap.xml  .nojekyll
+```
+
+Pages link to each other relatively (`../portfolio/`) and the exporter rewrites asset URLs per page depth,
+so the published site does not depend on the host or on a path prefix.
 
 ## Build settings
 
@@ -43,7 +58,7 @@ Details that matter:
 - `command` runs in Bash from the base directory. The explicit `pip install` repeats a step Netlify
   already performs when it detects `requirements.txt`; it costs under a second and removes the dependency
   on that detection firing.
-- The `pytest` step runs 25 tests in about 0.2 s. It is a gate: a red suite stops the deploy before the
+- The `pytest` step runs 36 tests in about 0.2 s. It is a gate: a red suite stops the deploy before the
   export.
 - `PYTHON_VERSION` takes `x.y` and the build image installs any official CPython release. Local work runs
   3.15.2; the export uses nothing version-specific, so 3.13 is pinned for build-image certainty. Bumping it
@@ -98,11 +113,12 @@ Why that matters in practice:
 ## Verifying a deploy
 
 ```bash
-curl -sI https://bobbyludlam.com/static/css/site.css   # 200, text/css
-curl -s  https://bobbyludlam.com/robots.txt            # User-agent: * / Allow: /
+curl -sI https://bobbyludlam.com/static/css/site.css      # 200, text/css
+curl -s  https://bobbyludlam.com/robots.txt               # User-agent: * / Allow: /
 curl -s  https://bobbyludlam.com/sitemap.xml | grep -c '<loc>'
 curl -s  https://bobbyludlam.com/ | grep -c 'static/css/site.css'
-curl -sI https://bobbyludlam.netlify.app/              # the same deploy, without the proxy
+curl -s  https://bobbyludlam.com/portfolio/ | grep -c '\.\./static/css/site.css'
+curl -sI https://bobbyludlam.netlify.app/                 # the same deploy, without the proxy
 ```
 
 Then check the Netlify build log for the lines that prove the configuration:
@@ -110,7 +126,7 @@ Then check the Netlify build log for the lines that prove the configuration:
 ```text
 build.command from netlify.toml
 Python version: 3.13.x
-25 passed
+36 passed
 Starting to deploy site from 'build'
 ```
 
@@ -150,12 +166,14 @@ The CLI has no rollback command.
 | Site shows templates or 404s on `/static/...` | the deploy published the repo root instead of `build/` | check the log's `Starting to deploy site from` line, then the file settings |
 | Admin pages appear publicly | the Flask app was deployed instead of the export | remove the runtime/function; only `build/` may be published |
 | Images 404 that exist locally | uploads were never committed; the admin writes into `app/static/images/` | `git status app/static/images/`, commit, push |
+| A page renders unstyled in production but fine locally | the page sits one directory down and the asset prefix did not apply | check `build/<slug>/index.html` for `../static/`; the exporter derives the prefix from the page slug |
+| A new page 404s in production | the route exists but was never added to `PAGES`, or the slug has no `siteContent.json` entry | `app/pages.py` is the registry the exporter reads |
 | Deploy preview missing on a PR | PR came from a fork, or branch deploys are disabled | expected for forks; enable branch deploys for same-repo branches if wanted |
 
 ## Costs and limits
 
 - Builds consume Netlify build minutes according to the site's plan.
-- A build clones the repo, installs three pinned packages, runs 25 tests, and writes six files, so it takes
+- A build clones the repo, installs three pinned packages, runs 36 tests, and writes six pages plus assets, so it takes
   roughly a minute of wall time and well under that in compute.
 - Deploy previews consume build minutes too. If that becomes a problem, add an `ignore` command to
   `[build]` so doc-only pushes skip the build.

@@ -1,0 +1,28 @@
+{% extends "_base.html" %}
+
+{# Editor preview: the landing page plus every section, so the admin can still see all copy in
+   one scroll while the public site splits it across pages. Never exported. #}
+{% block content %}
+<header class="hero">
+  <p class="eyebrow">{{ hero.eyebrow }}</p>
+  <h1>{{ hero.title }}</h1>
+  <p class="intro">{{ hero.intro }}</p>
+</header>
+
+{% for slug, page_data in content.items() %}
+<section class="content-section">
+  <div class="section-heading">
+    <p class="section-label">{{ slug }}</p>
+    <h2>{{ page_data.title }}</h2>
+  </div>
+  {% for section in page_data.sections %}
+  <article class="content-block">
+    {% if section.heading %}
+    <h3>{{ section.heading }}</h3>
+    {% endif %}
+    {{ section.markdown_html | safe }}
+  </article>
+  {% endfor %}
+</section>
+{% endfor %}
+{% endblock %}

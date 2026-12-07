@@ -30,6 +30,25 @@
     "ludlam",
     "ludlan"
   ],
+  "pages": {
+    "biography": {
+      "title": "Biography | Bobby Ludlam",
+      "description": "Bobby Ludlam is an Austin-based stand-up comedian, writer, artist, and creator working across stand-up, film, and offbeat big-idea projects."
+    },
+    "portfolio": {
+      "title": "Portfolio | Bobby Ludlam",
+      "description": "Stand-up sets, the Open Mic Odyssey documentary, and the Inter-dimensional Safe Space - Bobby Ludlam's work on stage and on screen."
+    },
+    "contact": {
+      "title": "Contact | Bobby Ludlam",
+      "description": "Book Bobby Ludlam, or get in touch about press, collaborations, and creative projects."
+    },
+    "videos": {
+      "title": "Videos | Bobby Ludlam",
+      "description": "Watch clips from Bobby Ludlam's sets, including the Kill Tony appearance that keeps getting shared.",
+      "image": "images/videos/he-forgot-he-got-shot.jpg"
+    }
+  },
   "open_graph": {
     "type": "website",
     "site_name": "Bobby Ludlam"

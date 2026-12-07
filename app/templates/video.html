@@ -1,0 +1,61 @@
+{% extends "_base.html" %}
+
+{# Watch page: one video, in the server-rendered HTML, with VideoObject markup in the head.
+   Google's rules that shape this file: the iframe must load without a user action, the video must
+   not be hidden behind other elements, and name/thumbnailUrl/uploadDate are required. #}
+{% block meta_jsonld %}{{ super() }}
+<script type="application/ld+json">
+  {{ video_jsonld | tojson }}
+</script>
+{% endblock %}
+
+{% block content %}
+<header class="hero page-hero">
+  <p class="eyebrow">
+    {% if video.creator.name %}{{ video.creator.name }} · {% endif %}{{ video.upload_date_display }}
+  </p>
+  <h1>{{ video.title }}</h1>
+  {% if video.description %}
+  <p class="intro">{{ video.description }}</p>
+  {% endif %}
+</header>
+
+<section class="content-section video-watch">
+  <div class="video-player">
+    <iframe
+      src="{{ video.embed_url }}?rel=0"
+      title="{{ video.title }}"
+      width="560"
+      height="315"
+      frameborder="0"
+      allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+      referrerpolicy="strict-origin-when-cross-origin"
+      allowfullscreen
+    ></iframe>
+  </div>
+  <p class="video-meta">
+    {{ video.upload_date_display }}{% if video.duration_display %} ·
+    {{ video.duration_display }}{% endif %}{% if video.creator.name %} · via
+    <a
+      href="{{ video.creator.url }}"
+      target="_blank"
+      rel="noopener noreferrer"
+      >{{ video.creator.name }}</a
+    >{% endif %}
+  </p>
+  {% if video.notes %}
+  <p class="video-notes">{{ video.notes }}</p>
+  {% endif %}
+</section>
+
+{% if other_videos %}
+<section class="content-section">
+  <h2>More videos</h2>
+  <ul class="video-list">
+    {% for item in other_videos %}
+    <li><a href="{{ item.href }}">{{ item.title }}</a></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endblock %}

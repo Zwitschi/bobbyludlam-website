@@ -1,0 +1,23 @@
+{% extends "_base.html" %}
+
+{% block content %}
+<header class="hero page-hero">
+  <p class="eyebrow">{{ page.label }}</p>
+  <h1>{{ page_data.title }}</h1>
+  {% if page_data.summary %}
+  <p class="intro">{{ page_data.summary }}</p>
+  {% endif %}
+</header>
+
+<section class="landing-cards" aria-label="Videos">
+  {% for video in videos %}
+  <a class="landing-card" href="{{ video.href }}">
+    <h2>{{ video.title }}</h2>
+    {% if video.description %}
+    <p>{{ video.description }}</p>
+    {% endif %}
+    <span class="landing-card-cta">Watch</span>
+  </a>
+  {% endfor %}
+</section>
+{% endblock %}

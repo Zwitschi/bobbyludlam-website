@@ -1,6 +1,10 @@
 from run import app
 import app.utils as app_module
 import base64
+from datetime import datetime
+import re
+
+import pytest
 import json
 import sys
 from pathlib import Path
@@ -15,7 +19,7 @@ def _basic_auth_header(username: str = "admin", password: str = "admin") -> dict
     return {"Authorization": f"Basic {token}"}
 
 
-def test_homepage_renders_content() -> None:
+def test_homepage_renders_landing_page() -> None:
     client = app.test_client()
 
     response = client.get("/")
@@ -23,21 +27,67 @@ def test_homepage_renders_content() -> None:
 
     assert response.status_code == 200
     assert "Bobby Ludlam" in html
-    assert "Open Mic Odyssey" in html
     assert "thebobbyludlam" in html
-    assert '<a href="https://openmicodyssey.com/" target="_blank" rel="noopener noreferrer">Visit the official website</a>' in html
-    assert '<a href="https://www.gofundme.com/f/support-bobby-ludlams-interdimensional-safe-space" target="_blank" rel="noopener noreferrer">Support the project</a>' in html
-    assert "#biography" in html
-    assert "#portfolio" in html
-    assert "#contact" in html
+    assert '<a class="landing-card" href="biography/">' in html
+    assert '<a class="landing-card" href="portfolio/">' in html
+    assert '<a class="landing-card" href="contact/">' in html
     assert "/static/images/bobby-ludlam-austin-1.jpg" in html
     assert "bobby_ludlam_austin" not in html
-    assert "/static/images/safe_space_concept_03.png" in html
-    assert '<iframe width="560" height="315" src="https://www.youtube.com/embed/KZcnEGG-WDw?si=HKPK1q2r4E3xFmyZ"' in html
-    assert "&lt;iframe" not in html
-    content_html = html.split(
-        '<section class="content-section"', 1)[1].split("</main>", 1)[0]
-    assert "<!--" not in content_html
+    assert "#portfolio" not in html
+    assert '<section class="content-section"' not in html
+
+
+def test_section_pages_render_their_own_sections() -> None:
+    client = app.test_client()
+
+    portfolio = client.get("/portfolio/").get_data(as_text=True)
+    biography = client.get("/biography/").get_data(as_text=True)
+    contact = client.get("/contact/").get_data(as_text=True)
+
+    assert "Open Mic Odyssey" in portfolio
+    assert (
+        '<a href="https://openmicodyssey.com/" target="_blank" rel="noopener noreferrer">'
+        "Visit the official website</a>"
+    ) in portfolio
+    assert (
+        '<a href="https://www.gofundme.com/f/support-bobby-ludlams-interdimensional-safe-space"'
+        ' target="_blank" rel="noopener noreferrer">Support the project</a>'
+    ) in portfolio
+    assert (
+        '<iframe width="560" height="315" src="https://www.youtube.com/embed/KZcnEGG-WDw'
+    ) in portfolio
+    assert "&lt;iframe" not in portfolio
+    assert "/static/images/safe_space_concept_03.png" in portfolio
+    main_html = portfolio.split("<main>", 1)[1].split("</main>", 1)[0]
+    assert "<!--" not in main_html
+    assert "Austin-based stand-up comedian" in biography
+    assert "Contact Bobby" in contact
+
+
+def test_site_navigation_links_pages_relatively() -> None:
+    client = app.test_client()
+
+    home = client.get("/").get_data(as_text=True)
+    biography = client.get("/biography/").get_data(as_text=True)
+
+    assert 'href="biography/"' in home
+    assert 'href="portfolio/"' in home
+    assert 'href="../portfolio/"' in biography
+    assert 'href="../contact/"' in biography
+    assert 'aria-current="page"' in biography
+
+
+def test_pages_have_unique_titles_and_canonical_urls() -> None:
+    client = app.test_client()
+
+    titles = {}
+    for path in ("/", "/biography/", "/portfolio/", "/contact/"):
+        html = client.get(path).get_data(as_text=True)
+        title = html.split("<title>", 1)[1].split("</title>", 1)[0].strip()
+        titles[path] = title
+        assert f'<link rel="canonical" href="http://localhost{path}" />' in html, path
+
+    assert len(set(titles.values())) == len(titles), titles
 
 
 def test_homepage_renders_social_links_from_common_metadata(tmp_path, monkeypatch) -> None:
@@ -166,14 +216,17 @@ def test_homepage_renders_hero_content_from_json(tmp_path, monkeypatch) -> None:
                         lambda _: content_file)
 
     client = app.test_client()
+
     response = client.get("/")
     html = response.get_data(as_text=True)
+    biography = client.get("/biography/").get_data(as_text=True)
 
     assert response.status_code == 200
     assert "Custom eyebrow" in html
     assert "Custom hero title" in html
     assert "Custom intro copy." in html
-    assert "<strong>Rendered from JSON</strong>" in html
+    assert "<strong>Rendered from JSON</strong>" in biography
+    assert "<strong>Rendered from JSON</strong>" not in html
     assert '#hero' not in html
     assert '>Hero<' not in html
 
@@ -309,6 +362,96 @@ def test_sitemap_excludes_admin_assets() -> None:
     assert not any("admin" in line for line in locations), locations
     assert any("/static/css/site.css" in line for line in locations), locations
     assert any("/static/images/" in line for line in locations), locations
+
+
+def test_video_watch_page_has_videoobject_structured_data() -> None:
+    html = app.test_client().get(
+        "/videos/he-forgot-he-got-shot/").get_data(as_text=True)
+    blocks = [
+        json.loads(block)
+        for block in re.findall(
+            r'<script type="application/ld\+json">(.*?)</script>', html, re.S)
+    ]
+    video = next(block for block in blocks if block.get("@type") == "VideoObject")
+
+    assert video["name"]
+    assert video["thumbnailUrl"][0].startswith("http")
+    datetime.fromisoformat(video["uploadDate"])
+    assert re.fullmatch(r"PT(?:\d+H)?(?:\d+M)?(?:\d+S)?", video["duration"])
+    assert video["embedUrl"].startswith("https://www.youtube.com/embed/")
+    assert video["description"]
+    assert video["creator"]["name"]
+
+
+def test_video_watch_page_embeds_player_without_a_facade() -> None:
+    html = app.test_client().get(
+        "/videos/he-forgot-he-got-shot/").get_data(as_text=True)
+    iframe = re.search(r"<iframe[^>]+>", html)
+
+    assert iframe, "the player must be in the server-rendered HTML"
+    markup = iframe.group(0)
+    src = re.search(r'src="([^"]+)"', markup).group(1)
+    assert src.startswith("https://www.youtube.com/embed/KZcnEGG-WDw")
+    assert "#" not in src
+    assert 'title="' in markup
+    assert "allowfullscreen" in markup
+    assert "autoplay" not in src
+
+
+def test_video_thumbnail_is_committed() -> None:
+    thumbnail = (
+        Path(app.root_path) / "static" / "images" / "videos"
+        / "he-forgot-he-got-shot.jpg"
+    )
+
+    assert thumbnail.exists()
+    assert thumbnail.stat().st_size > 10_000
+
+
+def test_videos_index_links_the_watch_page() -> None:
+    html = app.test_client().get("/videos/").get_data(as_text=True)
+
+    assert 'href="../videos/he-forgot-he-got-shot/"' in html
+    assert "He Forgot He Got Shot" in html
+
+
+def test_sitemap_lists_pages_and_videos() -> None:
+    xml = app.test_client().get("/sitemap.xml").get_data(as_text=True)
+
+    assert "<loc>http://localhost/videos/</loc>" in xml
+    assert "<loc>http://localhost/videos/he-forgot-he-got-shot/</loc>" in xml
+    assert "<loc>http://localhost/biography/</loc>" in xml
+
+
+def test_unknown_page_slug_returns_404() -> None:
+    client = app.test_client()
+
+    response = client.get("/nothing-here/")
+
+    assert response.status_code == 404
+
+
+def test_page_registry_rejects_reserved_and_duplicate_slugs(monkeypatch) -> None:
+    from app import pages as pages_module
+
+    monkeypatch.setattr(
+        pages_module,
+        "PAGES",
+        (pages_module.Page(slug="admin", label="Admin"),),
+    )
+    with pytest.raises(RuntimeError):
+        pages_module._validate_pages()
+
+    monkeypatch.setattr(
+        pages_module,
+        "PAGES",
+        (
+            pages_module.Page(slug="about", label="About"),
+            pages_module.Page(slug="about", label="About again"),
+        ),
+    )
+    with pytest.raises(RuntimeError):
+        pages_module._validate_pages()
 
 
 def test_admin_routes_exist() -> None:

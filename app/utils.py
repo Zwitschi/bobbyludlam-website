@@ -28,6 +28,10 @@ def _gallery_data_path(app: Flask) -> Path:
     return Path(app.root_path) / "content" / "gallery.json"
 
 
+def _videos_path(app: Flask) -> Path:
+    return Path(app.root_path) / "content" / "videos.json"
+
+
 def _gallery_images_path(app: Flask) -> Path:
     return Path(app.root_path) / "static" / "images"
 
@@ -180,6 +184,7 @@ def _default_site_meta() -> dict[str, object]:
             "open mic comedy",
             "comedy documentary",
         ],
+        "pages": {},
         "open_graph": {
             "type": "website",
             "site_name": "Bobby Ludlam",
@@ -261,6 +266,34 @@ def _load_site_meta(app: Flask) -> dict[str, object]:
     return _prepare_site_meta(data)
 
 
+def _page_meta(meta: dict[str, object], slug: str, canonical: str) -> dict[str, str]:
+    """Resolve the title, description, image, and URL for one page.
+
+    `siteMeta.json` keeps the sitewide values under `common` and per-page overrides under
+    `pages.<slug>`; a page without an entry inherits the common values.
+    """
+    common = meta.get("common")
+    common = common if isinstance(common, dict) else {}
+    pages = meta.get("pages")
+    pages = pages if isinstance(pages, dict) else {}
+    override = pages.get(slug) if slug else pages.get("home")
+    override = override if isinstance(override, dict) else {}
+
+    def pick(field: str) -> str:
+        value = override.get(field)
+        if isinstance(value, str) and value.strip():
+            return value
+        fallback = common.get(field)
+        return fallback if isinstance(fallback, str) else ""
+
+    return {
+        "title": pick("title"),
+        "description": pick("description"),
+        "image": pick("image"),
+        "canonical": canonical,
+    }
+
+
 def _save_site_content(app: Flask, content: dict[str, object]) -> None:
     content_path = _site_content_path(app)
     content_path.write_text(
@@ -275,6 +308,34 @@ def _save_site_meta(app: Flask, meta: dict[str, object]) -> None:
         json.dumps(meta, indent=2, ensure_ascii=False) + "\n",
         encoding="utf-8",
     )
+
+
+def _load_videos(app: Flask) -> list[dict[str, object]]:
+    """Return the video records, newest first, skipping malformed entries."""
+    videos_path = _videos_path(app)
+    if not videos_path.exists():
+        return []
+
+    try:
+        data = json.loads(videos_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return []
+
+    records = data.get("videos") if isinstance(data, dict) else None
+    if not isinstance(records, list):
+        return []
+
+    cleaned = []
+    for record in records:
+        if not isinstance(record, dict):
+            continue
+        slug = record.get("slug")
+        youtube_id = record.get("youtube_id")
+        title = record.get("title")
+        if not all(isinstance(value, str) and value for value in (slug, youtube_id, title)):
+            continue
+        cleaned.append(record)
+    return cleaned
 
 
 def _default_gallery_data() -> dict[str, object]:

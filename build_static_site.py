@@ -5,10 +5,17 @@ import shutil
 from pathlib import Path
 
 from run import app
+from app.pages import exportable_pages
 
 
-def _relativize_static_urls(html: str) -> str:
-    return html.replace('"/static/', '"static/')
+def _relativize_static_urls(html: str, prefix: str = "") -> str:
+    """Turn root-absolute asset links into links relative to the page's own directory.
+
+    A page at the site root needs `static/...`, a page one directory down needs `../static/...`.
+    Only the quoted leading `/static/` is rewritten, so absolute URLs built with `_external=True`
+    (og:image, JSON-LD) keep their host.
+    """
+    return html.replace('"/static/', f'"{prefix}static/')
 
 
 def generate_static_site(
@@ -25,19 +32,29 @@ def generate_static_site(
     output_path.mkdir(parents=True, exist_ok=True)
 
     client = app.test_client()
-    pages = {
-        "/": "index.html",
-        "/robots.txt": "robots.txt",
-        "/sitemap.xml": "sitemap.xml",
-    }
 
-    for route, filename in pages.items():
+    for route, relative_path in exportable_pages(app):
         response = client.get(route, base_url=site_url)
         page_html = response.get_data(as_text=True)
-        if filename.endswith(".html"):
-            page_html = _relativize_static_urls(page_html)
+        # One directory of depth needs one "../" in front of every asset link.
+        depth = len(Path(relative_path).parts) - 1
+        prefix = "../" * depth
+        target = output_path / relative_path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(
+            _relativize_static_urls(page_html, prefix),
+            encoding="utf-8",
+        )
 
-        (output_path / filename).write_text(page_html, encoding="utf-8")
+    for route, filename in {
+        "/robots.txt": "robots.txt",
+        "/sitemap.xml": "sitemap.xml",
+    }.items():
+        response = client.get(route, base_url=site_url)
+        (output_path / filename).write_text(
+            response.get_data(as_text=True),
+            encoding="utf-8",
+        )
 
     static_source = Path(app.root_path) / "static"
     static_target = output_path / "static"
@@ -61,7 +78,7 @@ def main() -> None:
     parser.add_argument(
         "--site-url",
         default="https://bobbyludlam.com",
-        help="Base URL used when rendering sitemap.xml.",
+        help="Base URL used for the sitemap and for absolute metadata URLs.",
     )
     parser.add_argument(
         "--no-clean",

@@ -14,8 +14,8 @@ Bobby Ludlam's website: a small Flask app that renders one Jinja page from JSON,
 
 - Runtime: `python3` (3.15.2 on this machine), Flask 3.1.3, `python-markdown`, no database, no sessions, no background jobs.
 - **The Flask app is local only.** It is never hosted. `build_static_site.py` is the only thing production runs, so anything the site must serve has to survive the export.
-- Content source of truth: `app/content/siteContent.json` (hero plus the biography, portfolio, and contact sections), `app/content/siteMeta.json` (shared title/description/image, keywords, Open Graph, Twitter card, JSON-LD, footer), `app/content/gallery.json` (images the admin gallery manages). Templates only render these — do not hardcode copy into `app/templates/`.
-- One page: `index.html` renders every key of `siteContent.json` in file order as a section. Adding a top-level key adds a section, not a route.
+- Content source of truth: `app/content/siteContent.json` (hero plus one entry per content page: `title`, `summary`, `sections`), `app/content/siteMeta.json` (sitewide `common` values, per-page overrides under `pages.<slug>`, keywords, Open Graph, Twitter, JSON-LD, footer), `app/content/gallery.json` (images the admin gallery manages). Templates only render these — do not hardcode copy into `app/templates/`.
+- Pages: `/` is a landing page (hero, one card per section, links); `biography`, `portfolio`, and `contact` each have their own page. The single `PAGES` tuple in `app/pages.py` drives routes, navigation, the landing cards, the sitemap, and the static export — adding a page is one tuple entry plus a `siteContent.json` key.
 - Admin: `/admin/content`, `/admin/gallery`, `/admin/meta` edit those JSON files and upload images into `app/static/images/`, behind HTTP Basic Auth. It writes into the working tree and defaults to `admin`/`admin`, which is why it must stay on loopback (see Conventions).
 - Static export: `build_static_site.py` renders `/`, `/robots.txt`, `/sitemap.xml` through the Flask test client, rewrites absolute `/static/` links to relative ones, copies `app/static/`, and writes `.nojekyll` into `build/`. It deletes that directory first.
 - Hosting: Netlify builds `main`, runs the tests and the exporter, and publishes `build/` at `bobbyludlam.com`, which Cloudflare proxies in front. The repository is connected, so a push is the deploy. `netlify.toml` is the source of truth for the build settings and beats the dashboard on any conflict; the pipeline and its verification steps are in [`docs/deployment.md`](docs/deployment.md).
@@ -152,12 +152,12 @@ A commit that leaves the trackers describing a different repository is unfinishe
 | Install | `python -m venv .venv` then `.venv/Scripts/python -m pip install -r requirements.txt` | PowerShell on this machine; `source .venv/bin/activate` elsewhere |
 | Dev server | `python run.py` | Flask debug on `http://127.0.0.1:5000/` |
 | Admin | open `http://127.0.0.1:5000/admin/content` | Basic auth, `admin`/`admin` unless `ADMIN_USERNAME`/`ADMIN_PASSWORD` are exported |
-| Tests | `.venv/bin/python -m pytest -q` | 25 tests, about 0.2 s; the system interpreter cannot collect them |
+| Tests | `.venv/bin/python -m pytest -q` | 36 tests, about 0.2 s; the system interpreter cannot collect them |
 | Static export | `.venv/bin/python build_static_site.py` | wipes `build/`, then rewrites the page plus `robots.txt`, `sitemap.xml`, `static/`, `.nojekyll` |
 | Export without cleaning | `.venv/bin/python build_static_site.py --no-clean` | keeps existing files; the default clean run is safer |
 | Export with another host | `.venv/bin/python build_static_site.py --site-url https://example.com` | feeds `sitemap.xml` and every `_external=True` URL, such as `og:image` |
 | Serve the export | `python3 -m http.server 8000 --directory build` | run the export first |
-| Check the export | `grep -o 'href="static/css/site.css"' build/index.html` | proves the `/static/` rewrite landed |
+| Check the export | `grep -o 'href="\.\./static/css/site.css"' build/portfolio/index.html` | proves the depth-aware rewrite landed; root pages get `static/...` |
 | Inspect the sitemap | `grep '<loc>' build/sitemap.xml` | the page plus the public assets: 4 entries today |
 | Deploy | `git push` | Netlify rebuilds and publishes; no CLI step in the normal flow |
 | Manual deploy | `netlify deploy --prod --dir=build` | needs `netlify login`; `NETLIFY_SITE_ID` names the site, `--dir` must match the publish directory |
@@ -168,18 +168,23 @@ A commit that leaves the trackers describing a different repository is unfinishe
 | --- | --- | --- |
 | `run.py` | Builds the app for the dev server and for the exporter | the single entry point; keep the `app` name |
 | `app/__init__.py` | `create_app()`, admin credentials, the `site_meta` context processor | edit freely |
-| `app/pages.py` | Public routes: `/`, `/robots.txt`, `/sitemap.xml` | adding a public route here does not export it until `build_static_site.py` lists it |
+| `app/pages.py` | `PAGES` registry, landing and section routes, `page_href()`, `/robots.txt`, `/sitemap.xml` | the only place a page is declared |
 | `app/admin.py` | Admin routes: content, gallery, meta, uploads, JSON saves | writes files into the working tree; local only |
 | `app/utils.py` | JSON loading and defaults, block-to-markdown conversion, admin auth, sitemap helpers | the parsing and escaping rules live here |
 | `app/templates/_base.html` | `<head>` (title, description, keywords, Open Graph, Twitter, JSON-LD) and the footer | all metadata comes from `siteMeta.json`; do not hardcode |
-| `app/templates/index.html` | Hero, section nav, social nav, content sections, Matomo snippet | renders `content` and `hero` only |
+| `app/templates/index.html` | Landing page: hero, social nav, one card per content page | renders `hero` and `cards`; no section bodies |
+| `app/templates/page.html` | Section page: hero with the page title and summary, then one block per section | shared by every `PAGES` entry with a slug |
+| `app/templates/preview.html` | Admin-only preview: landing plus every section, so the editor still sees all copy | never exported |
+| `app/templates/videos.html`, `app/templates/video.html` | Video index and watch page (player, `VideoObject` block) | the watch page is the only page with a second JSON-LD object |
 | `app/templates/admin/` | Admin shell, navigation, three editors, preview, metadata partials | shared layout is `admin_base.html` |
 | `app/static/css/site.css`, `app/static/css/admin.css` | Public and admin styling | no build step, edit directly |
 | `app/static/js/admin/{common,content,gallery,meta}.js` | Per-editor behaviour: dirty state, preview, saves | loaded directly by the four admin templates |
 | `app/static/images/` | Site images and admin uploads | committed; uploading through the admin adds files here, commit them on purpose |
+| `app/static/images/videos/` | Video thumbnails, 1280×720 JPEG, one stable path per video | committed; the `thumbnailUrl` in structured data must keep resolving |
 | `app/content/siteContent.json` | Hero and the section list | the source of truth for copy |
 | `app/content/siteMeta.json` | Shared meta, keywords, OG, Twitter, JSON-LD, footer | the source of truth for metadata |
 | `app/content/gallery.json` | Gallery filenames, captions, upload dates | regenerated by the admin gallery; images it names must exist |
+| `app/content/videos.json` | One record per video: slug, YouTube id, title, description, upload date, duration, thumbnail, creator, notes | the source of every watch page and its `VideoObject` markup |
 | `app/content/*.md` | retired: the earlier markdown sources now live in `research/content/` | not read at render time; the JSON is authoritative |
 | `build_static_site.py` | The exporter: renders, rewrites `/static/`, copies assets, writes `.nojekyll` | the only code production runs |
 | `tests/test_app.py` | Route, template, metadata, and admin coverage | pytest, 18 tests |
@@ -240,7 +245,11 @@ Rollback is Netlify UI → *Deploys* → pick the last good deploy → *Publish 
 - Python follows PEP 8 with 4-space indentation and single quotes. Jinja templates use 4-space indentation and wrap long attribute lists the way the existing files do. Match the file you are editing instead of reindenting it.
 - Content changes go into `app/content/*.json` — usually through the admin UI, which keeps the JSON and the preview in step. Templates only render.
 - A content section is `{ "title": ..., "sections": [ { "heading": ..., "blocks": [...] } ] }`. Block types are `paragraph` (with `segments`), `list`, `image`, and `raw_html`. `paragraph` and `link` segments are escaped; `raw_html` is not, so treat it as trusted input and keep the embeds to known providers.
-- A new section means a key in `siteContent.json`; a new page means a route in `app/pages.py`, a template, a `pages` entry in `build_static_site.py`, and a `<loc>`-bearing sitemap. All four, or it half-exists.
+- A new content page means one `Page(slug=..., label=...)` entry in `PAGES` plus a matching key in `siteContent.json` with `title` and `summary`. Routes, nav, landing cards, sitemap, and export all follow; do not add a hand-written route.
+- `PAGES` validates itself at import: duplicate, malformed, or reserved slugs (`admin`, `static`, `robots`, `sitemap`, `api`, `assets`) raise instead of half-working.
+- Internal links are relative (`page_href()`), never root-absolute, so the export works at any host or path prefix. Asset links are rewritten per page depth by the exporter.
+- A new video means one record in `app/content/videos.json` plus a thumbnail at `app/static/images/videos/<slug>.jpg`. `upload_date` and `duration` must be real ISO 8601 values (`2026-06-12T08:31:33-07:00`, `PT1M11S`); do not invent them for markup.
+- The video player stays a plain server-rendered `<iframe>`. A click-to-load facade, a JavaScript-injected embed, or an `#fragment` in the `src` all make the video invisible to Google.
 - Asset URLs in templates use `url_for('static', filename='...')`. The exporter rewrites the literal `"/static/` prefix to a relative `static/`, so an absolute `/static/...` written by hand in a template is the one thing that still breaks under a path prefix.
 - The admin writes into the repository. Run it on loopback only, and export `ADMIN_USERNAME`/`ADMIN_PASSWORD` before binding to anything other than `127.0.0.1`; the defaults are `admin`/`admin`.
 - Secrets: `.env` is gitignored and `.env.example` is the documented contract, including that nothing loads the file. `os.getenv` sees only real environment variables, so export the values in the shell.
@@ -251,12 +260,14 @@ Rollback is Netlify UI → *Deploys* → pick the last good deploy → *Publish 
 
 Run every option that applies to the change, and record each command you ran on the work item:
 
-1. `.venv/bin/python -m pytest -q` for routes, templates, the admin round trips, and the exporter. The bare system interpreter fails collection on `markdown`, so always use the venv.
+1. `.venv/bin/python -m pytest -q` for routes, templates, per-page metadata, the admin round trips, and the exporter. The bare system interpreter fails collection on `markdown`, so always use the venv.
 2. `.venv/bin/python build_static_site.py` for template, content, or asset changes, then confirm `build/index.html` contains the changed text and `build/static/` holds the asset you touched.
 3. `grep -o 'href="static/css/site.css"' build/index.html` after touching `_base.html` or the exporter's rewrite — a missing relative path means the `/static/` rewrite stopped matching.
 4. The JSON is the source: `git diff app/content/` should show the copy change, and the rendered page should show it too. A change that only appears in a template is not a content change.
 5. `python -m pytest -q tests/test_static_site_generator.py` when the `pages` dict or the exporter's output changes; it asserts the page, `robots.txt`, `sitemap.xml`, `.nojekyll`, and copied assets together.
-6. For a deploy change: push, read the build log, and then the live checks in [Deployment](#deployment). The log line `Starting to deploy site from '<dir>'` is the one that proves the publish directory.
+6. For a page change: every route in `PAGES` returns 200 with its own `<title>`, the landing page links to each one, and `build/<slug>/index.html` links `../static/...`.
+6a. For a video change: `.venv/bin/python -m pytest -q tests/test_app.py -k video` covers `VideoObject`, the server-rendered player, the thumbnail file, and the index link.
+7. For a deploy change: push, read the build log, and then the live checks in [Deployment](#deployment). The log line `Starting to deploy site from '<dir>'` is the one that proves the publish directory.
 7. For an admin change: save through the UI, confirm the JSON on disk changed, and confirm the public page reflects it after a reload.
 
 If a check cannot run, leave the item `[A]` or `[C]`, write the failing command and its error into `TODO.md`, and say what is missing.
@@ -265,10 +276,13 @@ If a check cannot run, leave the item `[A]` or `[C]`, write the failing command 
 
 | Trap | Symptom | What to do |
 | --- | --- | --- |
-| `markdown` missing from the system interpreter | `ModuleNotFoundError: No module named 'markdown'` at collection, so all 25 tests error | use `.venv/bin/python`, which has the pinned `requirements.txt` |
+| `markdown` missing from the system interpreter | `ModuleNotFoundError: No module named 'markdown'` at collection, so the whole suite errors | use `.venv/bin/python`, which has the pinned `requirements.txt` |
 | System Flask is 3.1.1, `requirements.txt` pins 3.1.3 | the app works while the pinned version is untested | install into the venv and run the tests there |
 | The Netlify dashboard still shows the old `docs` publish directory | the site keeps serving the previous tree, or the build fails with `Deploy directory 'build' does not exist` | file settings in `netlify.toml` win; read the `Starting to deploy site from` line instead of the UI |
-| A new route that is not in `build_static_site.py` | works locally, 404 in production | add it to the `pages` dict and to the sitemap |
+| A section body is expected on the landing page | `/` deliberately renders cards, not blocks | add or edit the page's `siteContent.json` entry; the landing shows only `title` and `summary` |
+| A page's CSS 404s in the export but works locally | the page sits one directory down and needs `../static/...` | the exporter derives the prefix from the slug; do not hand-write `/static/` in a template |
+| The admin preview shows copy that no longer appears on the site | `preview.html` renders every section on purpose, so the editor can see all text at once | expected; it is never exported |
+| `RuntimeError: Duplicate page slug` on startup | `PAGES` has two entries with the same slug | fix the tuple; the guard stops a deploy from half-working |
 | Tabs in templates vs spaces | a section renders, then the diff is the whole file | match the file's existing indentation; no reformatting commits |
 | `og:image`, `twitter:image`, JSON-LD `image` use `_external=True` | the deployed metadata names `127.0.0.1` | the exporter passes `base_url=site_url`, so check the export with the real `--site-url` before shipping metadata changes |
 | Admin uploads land in `app/static/images/` | the image appears locally and never in production | uploads are commits: `git status app/static/images/` before pushing |

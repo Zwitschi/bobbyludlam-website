@@ -16,6 +16,7 @@ The Flask application is local only. Netlify serves a static export of it; see [
   - [Run the Flask app](#run-the-flask-app)
   - [Run the tests](#run-the-tests)
   - [Generate a static site](#generate-a-static-site)
+  - [Pages](#pages)
   - [Project structure](#project-structure)
   - [Admin Interface](#admin-interface)
     - [Content vs Metadata Editing](#content-vs-metadata-editing)
@@ -27,10 +28,11 @@ The Flask application is local only. Netlify serves a static export of it; see [
 
 ## Current status
 
-- Flask app factory in `app/__init__.py`, one public page at `/` plus `robots.txt` and `sitemap.xml`
+- Flask app factory in `app/__init__.py`: a landing page at `/`, one page per section, plus `robots.txt` and `sitemap.xml`
+- Pages are declared once in `PAGES` (`app/pages.py`) and drive routes, navigation, sitemap, and the export
 - Content lives in `app/content/` as JSON, editable through `/admin/content`, `/admin/gallery`, and `/admin/meta`
-- 25 tests in `tests/`, green in a local virtual environment
-- `build_static_site.py` exports the rendered site into `build/`
+- 36 tests in `tests/`, green in a local virtual environment
+- `build_static_site.py` exports the rendered pages into `build/`
 - Netlify builds and publishes that export from `main`; the Flask app is never hosted
 
 ## Requirements
@@ -93,6 +95,41 @@ Serve the export locally:
 python3 -m http.server 8000 --directory build
 ```
 
+## Pages
+
+`/` is a landing page: the hero, then one card per content page. Each section has its own URL, so a
+link can point at `/portfolio/` instead of an anchor.
+
+| URL | Template | Content |
+| --- | --- | --- |
+| `/` | `index.html` | `hero` from `siteContent.json`, plus a card per page |
+| `/biography/` | `page.html` | `biography` |
+| `/portfolio/` | `page.html` | `portfolio` |
+| `/videos/` | `videos.html` | `videos` plus `videos.json` |
+| `/videos/<slug>/` | `video.html` | one record from `videos.json` |
+| `/contact/` | `page.html` | `contact` |
+| `/robots.txt`, `/sitemap.xml` | — | generated |
+
+Everything above comes from the `PAGES` tuple in `app/pages.py`. To add a page: add one `Page(slug=...,
+label=...)` entry there and a matching key in `siteContent.json` with `title`, `summary`, and `sections`;
+optionally add a `siteMeta.json` entry under `pages.<slug>` to override the sitewide title, description, or
+image. A duplicate, malformed, or reserved slug (`admin`, `static`, `robots`, `sitemap`) stops the app at
+import instead of half-working.
+
+Internal links are relative (`biography/`, `../portfolio/`), so the export works on any host or path prefix.
+The exporter rewrites asset URLs per page depth: `static/...` at the root, `../static/...` for `biography/`,
+`../../static/...` for a watch page.
+
+Video pages are data-driven: `app/content/videos.json` holds one record per clip (`slug`, `youtube_id`,
+`title`, `description`, `upload_date`, `duration`, `thumbnail`, `creator`, `notes`) and the `/videos/<slug>/`
+route renders it. The watch page carries `VideoObject` structured data with the properties Google requires
+(`name`, `thumbnailUrl`, `uploadDate`) plus `description`, `duration`, `embedUrl`, and `creator`, and the
+player is a plain server-rendered `<iframe>` — no click-to-load facade, no fragment in the URL. Thumbnails
+live at stable paths under `app/static/images/videos/`.
+
+The admin preview (`/admin/preview`) still renders every section on one page, so the editor shows all copy at
+once. It is never exported.
+
 ## Project structure
 
 ```text
@@ -113,8 +150,12 @@ app/
                 meta.js       # Metadata editor logic
         images/               # Site images and admin uploads
     templates/
-        _base.html            # Public site base template
-        index.html            # Public site homepage
+        _base.html            # Public site base template (head, nav, footer)
+        index.html            # Landing page
+        page.html             # One content page
+        videos.html           # Video index
+        video.html            # Watch page with VideoObject markup
+        preview.html          # Admin-only all-sections preview
         admin/
             admin_base.html       # Shared admin shell (sidebar + preview)
             admin_navigation.html # Sidebar nav partial
@@ -147,9 +188,9 @@ The admin writes into the working tree: `app/content/*.json` and `app/static/ima
 
 ### Content vs Metadata Editing
 
-- **Content page** — hero fields and rich text section editor. Changes stored in `siteContent.json`.
+- **Content page** — hero fields and rich text section editor, grouped per page (`biography`, `portfolio`, `contact`). Changes stored in `siteContent.json`.
 - **Gallery page** — image upload, caption editing, ordering, and deletion. Metadata is stored in `gallery.json`; files are stored in `app/static/images/`.
-- **Meta page** — shared title, description, image, header social links, Open Graph site info, keywords, and footer copy. Changes are stored in `siteMeta.json`.
+- **Meta page** — shared title, description, image, header social links, Open Graph site info, keywords, and footer copy. Changes are stored in `siteMeta.json`; per-page overrides live under `pages.<slug>`.
 
 Each page has its own save button. Saving content does not affect metadata dirty state and vice versa. The save button highlights amber with a pulse animation when unsaved changes exist.
 
@@ -157,7 +198,7 @@ Each page has its own save button. Saving content does not affect metadata dirty
 
 All site content and metadata is stored in JSON files under `app/content/`. The admin UI provides a visual editor — no need to hand-edit source templates. Changes are held in-memory until explicitly saved via the save button. The live preview renders the current in-memory state without requiring a page reload.
 
-The `common` object in `siteMeta.json` is the source of shared title, description, image, and social links. Those values feed the page metadata and Person JSON-LD; `common.social_links` also supplies the header links and JSON-LD `sameAs` URLs. Open Graph type/site name and `twitter.card` remain separate values; the Twitter card defaults to `summary_large_image`.
+The `common` object in `siteMeta.json` is the source of the sitewide title, description, image, and social links. A page without a `pages.<slug>` entry inherits all of it; an override replaces only the fields it names. Those values feed the page metadata and Person JSON-LD; `common.social_links` also supplies the header links and JSON-LD `sameAs` URLs. Open Graph type/site name and `twitter.card` remain separate values; the Twitter card defaults to `summary_large_image`.
 
 ## Deployment
 
@@ -174,6 +215,9 @@ browser ──► Cloudflare (proxied zone) ──► Netlify edge ──► bui
 
 `netlify.toml` is the source of truth for the build. File-based settings beat the Netlify dashboard on
 any conflict, so change the file, not the UI.
+
+The published tree mirrors the pages: `index.html` for the landing page, one `<slug>/index.html` per page,
+`static/` for assets, plus `robots.txt`, `sitemap.xml`, and `.nojekyll`.
 
 ### Netlify build settings
 
@@ -213,7 +257,7 @@ config, outside the repository.
 curl -sI https://bobbyludlam.com/static/css/site.css
 curl -s  https://bobbyludlam.com/robots.txt
 curl -s  https://bobbyludlam.com/sitemap.xml | grep -c '<loc>'
-curl -s  https://bobbyludlam.com/ | grep -c 'static/css/site.css'
+curl -s  https://bobbyludlam.com/portfolio/ | grep -c '\.\./static/css/site.css'
 ```
 
 Rollback: Netlify UI → *Deploys* → pick the last good deploy → *Publish deploy*. No rebuild, no token.

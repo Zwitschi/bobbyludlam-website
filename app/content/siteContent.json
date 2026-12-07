@@ -6,6 +6,7 @@
   },
   "biography": {
     "title": "Biography",
+    "summary": "Austin-based stand-up comedian, writer, and artist - the short version, and the longer story.",
     "sections": [
       {
         "heading": "Short Bio",
@@ -75,6 +76,7 @@
   },
   "portfolio": {
     "title": "Portfolio",
+    "summary": "Sets on stage, the Open Mic Odyssey documentary, and the Inter-dimensional Safe Space.",
     "sections": [
       {
         "heading": "Comedy",
@@ -279,6 +281,7 @@
   },
   "contact": {
     "title": "Contact",
+    "summary": "Booking, press, collaborations, or a note about the work - the fastest ways to reach Bobby.",
     "sections": [
       {
         "heading": "Get in Touch",
@@ -350,5 +353,10 @@
         ]
       }
     ]
+  },
+  "videos": {
+    "title": "Videos",
+    "summary": "Clips worth watching, starting with the Kill Tony set that keeps getting sent around.",
+    "sections": []
   }
 }

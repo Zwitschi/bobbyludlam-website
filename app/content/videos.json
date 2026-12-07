@@ -1,0 +1,18 @@
+{
+  "videos": [
+    {
+      "slug": "he-forgot-he-got-shot",
+      "youtube_id": "KZcnEGG-WDw",
+      "title": "He Forgot He Got Shot?? - Kill Tony",
+      "description": "Bobby Ludlam on Kill Tony, in a 71-second clip published by Comedy Pantheon. Tony Hinchcliffe hosts; the moment is the reason the clip travels.",
+      "upload_date": "2026-06-12T08:31:33-07:00",
+      "duration": "PT1M11S",
+      "thumbnail": "images/videos/he-forgot-he-got-shot.jpg",
+      "creator": {
+        "name": "Comedy Pantheon",
+        "url": "https://www.youtube.com/@ComedyPantheon"
+      },
+      "notes": "Captions are available from the player controls. The full episode is on the Comedy Pantheon channel; this page embeds their clip."
+    }
+  ]
+}

@@ -617,3 +617,126 @@ h3 {
     text-shadow: 0 0 40px rgba(34, 211, 238, 0.4);
   }
 }
+
+/* Multi-page additions: persistent site nav, landing cards, page headers. */
+.site-nav {
+  margin: 1rem auto 0;
+  max-width: 56rem;
+  padding: 0 0.4rem;
+}
+
+.site-nav a[aria-current="page"] {
+  background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+  border-color: transparent;
+  color: #fff;
+}
+
+.page-hero {
+  min-height: 0;
+}
+
+.landing-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+.landing-card {
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+  padding: clamp(1.15rem, 2.5vw, 1.75rem);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-soft);
+  color: var(--text);
+  text-decoration: none;
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.landing-card h2 {
+  margin: 0;
+  font-size: clamp(1.35rem, 2.4vw, 1.75rem);
+}
+
+.landing-card p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.landing-card-cta {
+  font-size: 0.9rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent-lime);
+}
+
+.landing-card:hover,
+.landing-card:focus-visible {
+  transform: translateY(-2px);
+  border-color: rgba(34, 211, 238, 0.45);
+  box-shadow:
+    0 20px 40px rgba(4, 5, 10, 0.6),
+    0 0 0 1px rgba(34, 211, 238, 0.2);
+}
+
+@media (max-width: 720px) {
+  .site-nav {
+    margin-top: 0.6rem;
+    padding: 0 0.35rem;
+  }
+
+  .landing-card {
+    border: 0;
+    box-shadow: none;
+    padding: 0.85rem;
+  }
+}
+
+.video-watch {
+  display: grid;
+  gap: 1rem;
+}
+
+.video-player {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: #000;
+  box-shadow: var(--shadow-soft);
+}
+
+.video-player iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.video-meta {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+
+.video-notes {
+  margin: 0;
+  max-width: 54rem;
+  color: var(--muted);
+}
+
+.video-list {
+  margin: 0;
+  padding-left: 1.1rem;
+  display: grid;
+  gap: 0.4rem;
+}

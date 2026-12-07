@@ -1,5 +1,15 @@
-from flask import Blueprint, Response, render_template, request, jsonify, current_app
+from flask import (
+    Blueprint,
+    Response,
+    current_app,
+    jsonify,
+    render_template,
+    request,
+    url_for,
+)
+from .pages import nav_links
 from .utils import (
+    _page_meta,
     _admin_unauthorized,
     _is_admin_authenticated,
     _load_site_content_payload,
@@ -140,9 +150,15 @@ def admin_preview() -> Response | tuple[str, int]:
 
     site_content = _render_content_markdown(_prepare_site_content(payload))
     html = render_template(
-        "index.html",
+        "preview.html",
         content=site_content["pages"],
         hero=site_content["hero"],
+        nav_links=nav_links(""),
+        meta=_page_meta(
+            _load_site_meta(current_app),
+            "",
+            url_for("pages.index", _external=True),
+        ),
     )
     return Response(html, mimetype="text/html")
 

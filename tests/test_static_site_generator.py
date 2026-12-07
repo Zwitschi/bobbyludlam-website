@@ -14,6 +14,8 @@ def test_generate_static_site_writes_rendered_pages(tmp_path: Path) -> None:
     result = generate_static_site(output_dir)
 
     index_html = (result / "index.html").read_text(encoding="utf-8")
+    portfolio_html = (result / "portfolio" / "index.html").read_text(
+        encoding="utf-8")
     robots_txt = (result / "robots.txt").read_text(encoding="utf-8")
     sitemap_xml = (result / "sitemap.xml").read_text(encoding="utf-8")
 
@@ -24,13 +26,19 @@ def test_generate_static_site_writes_rendered_pages(tmp_path: Path) -> None:
     assert not any((result / "static" / "images").glob("*_ludlam_austin.jpg"))
     assert (result / ".nojekyll").exists()
     assert "Bobby Ludlam" in index_html
-    assert "Open Mic Odyssey" in index_html
     assert 'href="static/css/site.css"' in index_html
     assert 'static/images/bobby-ludlam-austin-1.jpg' in index_html
-    assert '<iframe width="560" height="315" src="https://www.youtube.com/embed/KZcnEGG-WDw?si=HKPK1q2r4E3xFmyZ"' in index_html
-    assert "&lt;iframe" not in index_html
+    assert 'href="portfolio/"' in index_html
+    assert "Open Mic Odyssey" in portfolio_html
+    assert 'href="../static/css/site.css"' in portfolio_html
+    assert 'src="../static/images/safe_space_concept_03.png"' in portfolio_html
+    assert '<iframe width="560" height="315" src="https://www.youtube.com/embed/KZcnEGG-WDw?si=HKPK1q2r4E3xFmyZ"' in portfolio_html
+    assert "&lt;iframe" not in portfolio_html
+    assert 'href="../biography/"' in portfolio_html
+    assert 'href="../static/' not in index_html
     assert "User-agent: *" in robots_txt
     assert "<loc>https://bobbyludlam.com/</loc>" in sitemap_xml
+    assert "<loc>https://bobbyludlam.com/portfolio/</loc>" in sitemap_xml
 
 
 def test_static_site_renders_markdown_from_current_json(
@@ -73,6 +81,9 @@ def test_static_site_renders_markdown_from_current_json(
 
     result = generate_static_site(tmp_path / "build")
     index_html = (result / "index.html").read_text(encoding="utf-8")
+    biography_html = (result / "biography" / "index.html").read_text(
+        encoding="utf-8")
 
     assert "Updated from JSON" in index_html
-    assert "<strong>Fresh content</strong>" in index_html
+    assert "<strong>Fresh content</strong>" in biography_html
+    assert 'href="../static/css/site.css"' in biography_html
