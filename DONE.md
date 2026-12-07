@@ -1,5 +1,34 @@
 # DONE
 
+## 2026-12-07 - Brand icons
+
+Merged `feat/brand-icons` (`d184e3e..8f702a7`) and deployed. 45 tests green.
+
+### T15 - brand icons for outbound links
+
+- [x] W1: `app/icons.py` holds the Simple Icons path data (CC0) for Instagram and YouTube, a host map
+      (`instagram.com`, `youtube.com`, `youtu.be`), and `icon_svg(url)` returning `aria-hidden` inline SVG or
+      empty markup. Committed rather than fetched at build time.
+- [x] W2/W3: the marks appear in the header social row, the footer, the `/videos/` channel headings, and the
+      watch-page creator credit.
+- [x] W6: Instagram moved out of the landing hero into the site navigation as the last item, after Contact,
+      icon only — `aria-label` and `title` carry the name, and a social link without a known mark still falls
+      back to a text label in the nav.
+- [x] W7: brand links inside JSON content are decorated in `_content_segment_markdown`, so the contact page's
+      Instagram link shows its mark without hand-written markup anywhere.
+- [x] W8: the footer links row is a wrapping flexbox with the separators as elements, so the icon and its label
+      share one baseline.
+- [x] W9: the `.icon` rule had been deleted along with the old `.social-nav` block, leaving every SVG at its
+      default size in solid black. Restored with `width/height: 1em` and `fill: currentColor`, and
+      `test_icon_style_is_defined_in_the_stylesheet` now fails if the class loses its paint or size.
+- [x] W4: `test_brand_icons_sit_on_brand_links_only`, `test_youtube_icon_on_channel_links`,
+      `test_instagram_rides_in_the_nav_after_contact`, and `test_contact_page_shows_the_instagram_mark` cover the
+      placements; 45 tests green.
+
+Live checks after the deploy: all six pages 200; the landing carries two icons (nav + footer), the contact page
+three (nav, inline link, footer), `/videos/` four channel marks, the footer is a flex row, `site.css` serves
+`.icon { width: 1em; height: 1em; fill: currentColor }`, and the four background WebPs still return 200.
+
 ## 2026-12-07 - Visual direction: flat base, generated artwork, translucent panels
 
 Merged `feat/de-ai-ui` into `main` (`10b3203..3d5d983`) and deployed. 40 tests green throughout.
