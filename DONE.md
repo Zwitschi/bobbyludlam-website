@@ -1,5 +1,40 @@
 # DONE
 
+## 2026-12-07 - Visual direction: flat base, generated artwork, translucent panels
+
+Merged `feat/de-ai-ui` into `main` (`10b3203..3d5d983`) and deployed. 40 tests green throughout.
+
+### T12 - remove the AI-default visual patterns
+
+- [x] W1-W7: glass, neon glow, purple and radial gradients, pill navigation, uppercase kickers and the
+      30/20/14 radius ladder were removed; the portfolio figure was un-nested.
+- [x] W8: reviewed in the browser across three rounds and approved with `merge`. No headless browser exists on
+      this machine, so the visual check was the user's; the automated part was tests, the rebuilt export, and a
+      class audit showing every class in `build/` is styled.
+- [x] W9: `AGENTS.md` carries the visual rule.
+
+### T14 - revise the visual direction
+
+- [x] W1: light radii — `--radius: 10px` for panels and the player, `--radius-sm: 6px` for nav links and images.
+- [x] W2: palette — slate panels, warm amber accent `#e6b880`, muted teal `#86bcc7`.
+- [x] W3/W7: four ComfyUI backgrounds in the Grand Theft Auto loading-screen idiom, themed as requested —
+      stand-up stage (body and `/videos/`), Texas honky-tonk skyline (`/biography/`), California palm boulevard
+      (`/portfolio/`), psychedelic desert (`/contact/`). Bands are cropped to drop generated signage and
+      selected through `body[data-page]`.
+- [x] W4: gradients allowed for washes and bands; glow still banned.
+- [x] W5: hero rebuilt with flex — `.hero-text` (`flex: 1 1 22rem; min-width: 0`) beside `.hero-image`
+      (`flex: 0 0 auto; width: clamp(7.5rem, 15vw, 12rem)`), so the portrait shrinks instead of squeezing copy.
+- [x] W8: artwork less dimmed — body wash `0.42 → 0.78`, bands `0.88 → 0.22` across the width, panels
+      `rgba(18, 23, 28, 0.76)` with `rgba(23, 29, 36, 0.9)` on hover and `0.84` on the busy contact page, all
+      without `backdrop-filter`.
+- [x] W6: `AGENTS.md` records the radii tokens, gradient allowance, translucency rule, the glow ban, and the
+      background theme table.
+
+Live checks after the deploy: `/`, `/biography/`, `/portfolio/`, `/videos/`,
+`/videos/he-forgot-he-got-shot/`, and `/contact/` all 200; the four background WebPs 200 (70-246 KB);
+`site.css` serves `--panel: rgba(18, 23, 28, 0.76)`, the lighter body wash, and the contact-page raise; no
+`backdrop-filter`, `text-shadow`, `box-shadow`, `@keyframes`, or `999px` declaration is live.
+
 ## 2026-12-07 - Multi-page site live, video pages live
 
 Merged `feat/multi-page-split` into `main` as a fast-forward (`60419c0..1d80794`) and deployed through Netlify.
