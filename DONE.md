@@ -1,5 +1,64 @@
 # DONE
 
+## 2026-12-07 - Multi-page split and the video watch page
+
+`feat/multi-page-split`, commit `5c51d09`. 36 tests green, export writes six pages.
+
+### T8 - split the single page into pages
+
+- [x] W1: directory URLs chosen (recommended option accepted) — pages live at `/biography/` and are written
+      to `biography/index.html`.
+- [x] W2: `PAGES` in `app/pages.py` is the only page registry — routes, `nav_links()`, `landing_cards()`,
+      `sitemap_urls()`, and `exportable_pages()` all read it; `grep -rn "Page(slug=" app/pages.py` lists the
+      four content pages.
+- [x] W3: `/biography/`, `/portfolio/`, `/contact/` render through one `page.html`; `/` keeps `index.html` —
+      the route test walks all five URLs and gets 200 with distinct titles.
+- [x] W4: reserved and duplicate slugs fail at import — `test_page_registry_rejects_reserved_and_duplicate_slugs`
+      raises `RuntimeError` for both cases.
+- [x] W5: the landing page renders hero, social links, and four cards
+      (`biography/`, `portfolio/`, `videos/`, `contact/`) and no section bodies —
+      `test_homepage_renders_landing_page`.
+- [x] W6: the exporter derives the asset prefix from each page's depth — `build/portfolio/index.html` links
+      `../static/css/site.css` and the watch page links `../../static/...`; both asserted in the export test.
+- [x] W7: `summary` added to every page in `siteContent.json` and read by the landing cards — the landing
+      page shows four summaries without duplicating copy in a template.
+- [x] W8: per-page metadata in `siteMeta.json` under `pages.<slug>` with a `common` fallback, plus per-page
+      `canonical` and `og:url` — `test_pages_have_unique_titles_and_canonical_urls` checks one distinct title
+      and one correct canonical per page.
+- [x] W9: `sitemap.xml` lists every page — `grep -c '<loc>' build/sitemap.xml` returns 10 (six pages, four
+      public assets).
+- [x] W10: internal links are relative everywhere — `grep -o 'href="/[^"]*' build/index.html build/*/index.html`
+      returns nothing; nav on the watch page resolves `../../portfolio/`.
+- [x] W11: tests cover routes, titles, canonicals, relative nav, the registry guard, and the depth-aware
+      export — `.venv/bin/python -m pytest -q` reports 36 passed.
+- [x] W12: `README.md`, `AGENTS.md`, and `docs/deployment.md` describe the page registry, the published tree,
+      and the new page recipe.
+
+### T9 - the video page meets Google's video guidelines
+
+- [x] W1: `app/content/videos.json` holds the record for `KZcnEGG-WDw` with slug, YouTube id, title,
+      description, `upload_date` (`2026-06-12T08:31:33-07:00`), `duration` (`PT1M11S`), thumbnail, creator,
+      and notes. Values were read from the video, not invented.
+- [x] W2: watch page per video plus a `/videos/` index (recommended option accepted) — `videos/index.html`
+      carries no `VideoObject`, so it stays a category page by Google's definition.
+- [x] W3: thumbnail committed at `app/static/images/videos/he-forgot-he-got-shot.jpg`, 1280×720, 79 KB,
+      referenced by absolute URL in the structured data (`test_video_thumbnail_is_committed`).
+- [x] W4: `VideoObject` emitted on the watch page with `name`, `thumbnailUrl`, `uploadDate`, `description`,
+      `duration`, `embedUrl`, `creator`, `url` —
+      `test_video_watch_page_has_videoobject_structured_data` parses the block, requires the three required
+      properties, parses `uploadDate` with `datetime.fromisoformat`, and matches `duration` against `PT…`.
+- [x] W5: the player is a plain server-rendered `<iframe>` with `title` and `allowfullscreen`, no fragment in
+      `src`, and no autoplay — `test_video_watch_page_embeds_player_without_a_facade` asserts the iframe is in
+      the raw HTML, which is what a click-to-load facade would break.
+- [x] W6: the watch page shows the video title as its only `<h1>`, the description, the upload date, the
+      runtime, and caption notes above the fold — no tabs, no accordions; the player is the first block.
+- [x] W7: unique title, description, canonical, and `og:type=video.other` on the watch page, plus a
+      `/videos/` entry in `siteMeta.json` so the index has its own metadata.
+- [x] W9: `AGENTS.md` records the rules as traps: server-rendered embed only, stable thumbnail URLs, one
+      watch page per video, ISO 8601 values from the real video.
+
+`T9/W8` (Rich Results Test confirmation) needs a browser and is registered as blocked in `TODO.md`.
+
 ## 2026-12-07 - Sitemap excludes the admin surface
 
 ### T7 - keep admin assets out of the sitemap
