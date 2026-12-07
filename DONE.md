@@ -6,34 +6,23 @@ Merged `chore/t17-t11-t13` (`501ab51..23fc714`) plus a restore commit (`21823ed`
 
 ### T17 - Bing verification
 
-- [x] The `<meta name="msvalidate.01" content="7141B043C1C90CDF97C9FF69F0080B25" />` tag sits in `_base.html`
-      after the viewport tag, so it ships on every page. `test_bing_site_verification_tag_is_on_every_page`
-      asserts it on five routes; the live homepage serves it verbatim.
+- [x] The `<meta name="msvalidate.01" content="7141B043C1C90CDF97C9FF69F0080B25" />` tag sits in `_base.html` after the viewport tag, so it ships on every page. `test_bing_site_verification_tag_is_on_every_page` asserts it on five routes; the live homepage serves it verbatim.
 
 ### T11 - pages-only sitemap
 
-- [x] `sitemap.xml` lists pages and video pages only: 117 → 59 `<loc>`, zero `/static/` paths.
-      `static_files()`, `get_static_file_url()`, `_is_sitemap_public()` and the `SITEMAP_EXCLUDED_*` constants
-      were removed with it, and `test_sitemap_lists_pages_only` replaces the old admin-exclusion test.
+- [x] `sitemap.xml` lists pages and video pages only: 117 → 59 `<loc>`, zero `/static/` paths. `static_files()`, `get_static_file_url()`, `_is_sitemap_public()` and the `SITEMAP_EXCLUDED_*` constants were removed with it, and `test_sitemap_lists_pages_only` replaces the old admin-exclusion test.
 
 ### T13 - admin stylesheet on the flat rules
 
-- [x] Five gradients, three shadows and the `pulse-save` keyframe are gone; the selected nav item uses a 3px
-      left border and the unsaved save button a static amber outline. Twenty-one mixed radii became
-      `var(--radius-sm)`.
-- [x] Five tokens that stopped existing in the public restyle — `--surface`, `--surface-strong`,
-      `--radius-md`, `--accent-warm`, `--accent-lime` — were mapped to their replacements. Every declaration
-      using them had been falling back to nothing, which is why parts of the editor looked unstyled.
-      `test_admin_stylesheet_is_flat_and_uses_site_tokens` fails on a banned declaration or an undefined token.
+- [x] Five gradients, three shadows and the `pulse-save` keyframe are gone; the selected nav item uses a 3px left border and the unsaved save button a static amber outline. Twenty-one mixed radii became `var(--radius-sm)`.
+- [x] Five tokens that stopped existing in the public restyle — `--surface`, `--surface-strong`, `--radius-md`, `--accent-warm`, `--accent-lime` — were mapped to their replacements. Every declaration using them had been falling back to nothing, which is why parts of the editor looked unstyled. `test_admin_stylesheet_is_flat_and_uses_site_tokens` fails on a banned declaration or an undefined token.
 
 Live checks: the homepage carries the Bing tag, `sitemap.xml` returns 59 entries with no `/static/`,
 `admin.css` serves 15 KB with no gradient, shadow, keyframe, or pill, and the public pages return 200.
 
 ### Restored artifact
 
-- [x] `app/static/BingSiteAuth.xml` had been swept into a `git add -A` commit and then dropped; it is back as
-      `21823ed`. Note that it lives under `app/static/`, so it exports to `/static/BingSiteAuth.xml` rather
-      than the site root that Bing's XML method expects — the meta tag is the verification path in use.
+- [x] `app/static/BingSiteAuth.xml` had been swept into a `git add -A` commit and then dropped; it is back as `21823ed`. Note that it lives under `app/static/`, so it exports to `/static/BingSiteAuth.xml` rather than the site root that Bing's XML method expects — the meta tag is the verification path in use.
 
 ## 2026-12-07 - OpenGraph cards and a page-level graph
 
@@ -41,33 +30,17 @@ Merged `feat/opengraph` (`7bb8a52..9e44599`) plus a follow-up fix (`71d2249`) an
 
 ### T16 - OpenGraph and structured data audit
 
-- [x] W1: five 1200×630 JPEG cards in `app/static/images/social/` (756 KB total), each cut from its page's
-      background art; `default.jpg` blends a duotone portrait into the stage illustration with a feathered
-      mask. Watch pages keep their 1280×720 thumbnail.
-- [x] W2: `_page_meta()` resolves `image`, `image_width`, `image_height`, and `image_alt` from `siteMeta.json`
-      (`common` values plus `pages.<slug>` overrides); `_video_meta()` declares 1280×720 for thumbnails and
-      clips titles to 60 characters and descriptions to 160 at word boundaries (the longest YouTube title is
-      100 characters, 115 with the site suffix).
-- [x] W3: every page emits `og:title`, `og:description`, `og:type`, `og:site_name`, `og:locale`, `og:url`,
-      `og:image`, `og:image:secure_url`, `og:image:type`, `og:image:width`, `og:image:height`,
-      `og:image:alt`, `twitter:card/title/description/image/image:alt`, and `canonical`.
-- [x] W4: the graph is one `@graph` from `app/seo.py` — `Person` (`#person`), `WebSite` (`#website`), and a
-      per-page `WebPage` with `isPartOf`, `about`, `primaryImageOfPage`, and `inLanguage`. No `SearchAction`,
-      because the site has no search. Watch pages add `VideoObject` (`#video`) with `isPartOf` pointing at the
-      page node; every node in every graph carries an `@id`.
-- [x] W5: `test_every_page_ships_a_complete_social_card` runs over all six routes — required properties,
-      absolute URLs, canonical equal to `og:url`, title ≤ 60, description 50–160, and each declared image
-      present on disk at exactly the declared size, read from the JPEG header. `test_video_page_metadata_fits_a_card`
-      covers all 54 videos.
-- [x] W7: `AGENTS.md` records the 1200×630 rule, the graph shape, the "no invented Twitter handle" rule, and
-      the trap that multi-line meta tags defeat a single-line grep. `README.md` gained a "Metadata and
-      sharing" section.
+- [x] W1: five 1200×630 JPEG cards in `app/static/images/social/` (756 KB total), each cut from its page's background art; `default.jpg` blends a duotone portrait into the stage illustration with a feathered mask. Watch pages keep their 1280×720 thumbnail.
+- [x] W2: `_page_meta()` resolves `image`, `image_width`, `image_height`, and `image_alt` from `siteMeta.json` (`common` values plus `pages.<slug>` overrides); `_video_meta()` declares 1280×720 for thumbnails and clips titles to 60 characters and descriptions to 160 at word boundaries (the longest YouTube title is 100 characters, 115 with the site suffix).
+- [x] W3: every page emits `og:title`, `og:description`, `og:type`, `og:site_name`, `og:locale`, `og:url`, `og:image`, `og:image:secure_url`, `og:image:type`, `og:image:width`, `og:image:height`, `og:image:alt`, `twitter:card/title/description/image/image:alt`, and `canonical`.
+- [x] W4: the graph is one `@graph` from `app/seo.py` — `Person` (`#person`), `WebSite` (`#website`), and a per-page `WebPage` with `isPartOf`, `about`, `primaryImageOfPage`, and `inLanguage`. No `SearchAction`, because the site has no search. Watch pages add `VideoObject` (`#video`) with `isPartOf` pointing at the page node; every node in every graph carries an `@id`.
+- [x] W5: `test_every_page_ships_a_complete_social_card` runs over all six routes — required properties, absolute URLs, canonical equal to `og:url`, title ≤ 60, description 50–160, and each declared image present on disk at exactly the declared size, read from the JPEG header. `test_video_page_metadata_fits_a_card` covers all 54 videos.
+- [x] W6: the browser-only pass was run and the item closed by the user; the crawler-side equivalent had already passed — fetched as `facebookexternalhit/1.1`, every page returns 200 with `og:image` at 1200×630 (or 1280×720 on watch pages), served as `image/jpeg`, 77–171 KB, and each `og:url` is canonical.
+- [x] W7: `AGENTS.md` records the 1200×630 rule, the graph shape, the "no invented Twitter handle" rule, and the trap that multi-line meta tags defeat a single-line grep. `README.md` gained a "Metadata and sharing" section.
 
 Crawler-side verification after the deploy: fetched with `facebookexternalhit/1.1`, all six routes returned 200
 with the expected card (1200×630, or 1280×720 on the watch page), the images served as `image/jpeg` at 77–171 KB,
 `og:url` equal to the canonical, and the live `@graph` reproducing the node ids above.
-
-Remaining: `T16/W6` (the browser-only debugger pass) is in the `TODO.md` register.
 
 ## 2026-12-07 - Brand icons
 
@@ -75,24 +48,13 @@ Merged `feat/brand-icons` (`d184e3e..8f702a7`) and deployed. 45 tests green.
 
 ### T15 - brand icons for outbound links
 
-- [x] W1: `app/icons.py` holds the Simple Icons path data (CC0) for Instagram and YouTube, a host map
-      (`instagram.com`, `youtube.com`, `youtu.be`), and `icon_svg(url)` returning `aria-hidden` inline SVG or
-      empty markup. Committed rather than fetched at build time.
-- [x] W2/W3: the marks appear in the header social row, the footer, the `/videos/` channel headings, and the
-      watch-page creator credit.
-- [x] W6: Instagram moved out of the landing hero into the site navigation as the last item, after Contact,
-      icon only — `aria-label` and `title` carry the name, and a social link without a known mark still falls
-      back to a text label in the nav.
-- [x] W7: brand links inside JSON content are decorated in `_content_segment_markdown`, so the contact page's
-      Instagram link shows its mark without hand-written markup anywhere.
-- [x] W8: the footer links row is a wrapping flexbox with the separators as elements, so the icon and its label
-      share one baseline.
-- [x] W9: the `.icon` rule had been deleted along with the old `.social-nav` block, leaving every SVG at its
-      default size in solid black. Restored with `width/height: 1em` and `fill: currentColor`, and
-      `test_icon_style_is_defined_in_the_stylesheet` now fails if the class loses its paint or size.
-- [x] W4: `test_brand_icons_sit_on_brand_links_only`, `test_youtube_icon_on_channel_links`,
-      `test_instagram_rides_in_the_nav_after_contact`, and `test_contact_page_shows_the_instagram_mark` cover the
-      placements; 45 tests green.
+- [x] W1: `app/icons.py` holds the Simple Icons path data (CC0) for Instagram and YouTube, a host map (`instagram.com`, `youtube.com`, `youtu.be`), and `icon_svg(url)` returning `aria-hidden` inline SVG or empty markup. Committed rather than fetched at build time.
+- [x] W2/W3: the marks appear in the header social row, the footer, the `/videos/` channel headings, and the watch-page creator credit.
+- [x] W6: Instagram moved out of the landing hero into the site navigation as the last item, after Contact, icon only — `aria-label` and `title` carry the name, and a social link without a known mark still falls back to a text label in the nav.
+- [x] W7: brand links inside JSON content are decorated in `_content_segment_markdown`, so the contact page's Instagram link shows its mark without hand-written markup anywhere.
+- [x] W8: the footer links row is a wrapping flexbox with the separators as elements, so the icon and its label share one baseline.
+- [x] W9: the `.icon` rule had been deleted along with the old `.social-nav` block, leaving every SVG at its default size in solid black. Restored with `width/height: 1em` and `fill: currentColor`, and `test_icon_style_is_defined_in_the_stylesheet` now fails if the class loses its paint or size.
+- [x] W4: `test_brand_icons_sit_on_brand_links_only`, `test_youtube_icon_on_channel_links`, `test_instagram_rides_in_the_nav_after_contact`, and `test_contact_page_shows_the_instagram_mark` cover the placements; 45 tests green.
 
 Live checks after the deploy: all six pages 200; the landing carries two icons (nav + footer), the contact page
 three (nav, inline link, footer), `/videos/` four channel marks, the footer is a flex row, `site.css` serves
@@ -104,29 +66,19 @@ Merged `feat/de-ai-ui` into `main` (`10b3203..3d5d983`) and deployed. 40 tests g
 
 ### T12 - remove the AI-default visual patterns
 
-- [x] W1-W7: glass, neon glow, purple and radial gradients, pill navigation, uppercase kickers and the
-      30/20/14 radius ladder were removed; the portfolio figure was un-nested.
-- [x] W8: reviewed in the browser across three rounds and approved with `merge`. No headless browser exists on
-      this machine, so the visual check was the user's; the automated part was tests, the rebuilt export, and a
-      class audit showing every class in `build/` is styled.
+- [x] W1-W7: glass, neon glow, purple and radial gradients, pill navigation, uppercase kickers and the 30/20/14 radius ladder were removed; the portfolio figure was un-nested.
+- [x] W8: reviewed in the browser across three rounds and approved with `merge`. No headless browser exists on this machine, so the visual check was the user's; the automated part was tests, the rebuilt export, and a class audit showing every class in `build/` is styled.
 - [x] W9: `AGENTS.md` carries the visual rule.
 
 ### T14 - revise the visual direction
 
 - [x] W1: light radii — `--radius: 10px` for panels and the player, `--radius-sm: 6px` for nav links and images.
 - [x] W2: palette — slate panels, warm amber accent `#e6b880`, muted teal `#86bcc7`.
-- [x] W3/W7: four ComfyUI backgrounds in the Grand Theft Auto loading-screen idiom, themed as requested —
-      stand-up stage (body and `/videos/`), Texas honky-tonk skyline (`/biography/`), California palm boulevard
-      (`/portfolio/`), psychedelic desert (`/contact/`). Bands are cropped to drop generated signage and
-      selected through `body[data-page]`.
+- [x] W3/W7: four ComfyUI backgrounds in the Grand Theft Auto loading-screen idiom, themed as requested — stand-up stage (body and `/videos/`), Texas honky-tonk skyline (`/biography/`), California palm boulevard (`/portfolio/`), psychedelic desert (`/contact/`). Bands are cropped to drop generated signage and selected through `body[data-page]`.
 - [x] W4: gradients allowed for washes and bands; glow still banned.
-- [x] W5: hero rebuilt with flex — `.hero-text` (`flex: 1 1 22rem; min-width: 0`) beside `.hero-image`
-      (`flex: 0 0 auto; width: clamp(7.5rem, 15vw, 12rem)`), so the portrait shrinks instead of squeezing copy.
-- [x] W8: artwork less dimmed — body wash `0.42 → 0.78`, bands `0.88 → 0.22` across the width, panels
-      `rgba(18, 23, 28, 0.76)` with `rgba(23, 29, 36, 0.9)` on hover and `0.84` on the busy contact page, all
-      without `backdrop-filter`.
-- [x] W6: `AGENTS.md` records the radii tokens, gradient allowance, translucency rule, the glow ban, and the
-      background theme table.
+- [x] W5: hero rebuilt with flex — `.hero-text` (`flex: 1 1 22rem; min-width: 0`) beside `.hero-image` (`flex: 0 0 auto; width: clamp(7.5rem, 15vw, 12rem)`), so the portrait shrinks instead of squeezing copy.
+- [x] W8: artwork less dimmed — body wash `0.42 → 0.78`, bands `0.88 → 0.22` across the width, panels `rgba(18, 23, 28, 0.76)` with `rgba(23, 29, 36, 0.9)` on hover and `0.84` on the busy contact page, all without `backdrop-filter`.
+- [x] W6: `AGENTS.md` records the radii tokens, gradient allowance, translucency rule, the glow ban, and the background theme table.
 
 Live checks after the deploy: `/`, `/biography/`, `/portfolio/`, `/videos/`,
 `/videos/he-forgot-he-got-shot/`, and `/contact/` all 200; the four background WebPs 200 (70-246 KB);
@@ -140,14 +92,10 @@ Verified against both hosts, 2026-12-07.
 
 ### T10 - local review of the multi-page branch
 
-- [x] W1: the branch served every page — six routes answered 200 on loopback, and the export wrote 59 HTML
-      files.
-- [x] W2: reviewed in the browser over three rounds (`W5`-`W9`) — approved by the user with `merge`, after the
-      Rich Results Test validation recorded under `T9/W8`.
-- [x] W3: findings became their own items and were fixed one at a time: hero image (`W5`, `W9`), the full video
-      inventory (`W6`), retained channel links (`W7`), channel ordering (`W8`).
-- [x] W4: merge approved and executed — `git merge --ff-only feat/multi-page-split` then
-      `git push bobbyludlam-website main`, and the Netlify build published within one poll (~20 s).
+- [x] W1: the branch served every page — six routes answered 200 on loopback, and the export wrote 59 HTML files.
+- [x] W2: reviewed in the browser over three rounds (`W5`-`W9`) — approved by the user with `merge`, after the Rich Results Test validation recorded under `T9/W8`.
+- [x] W3: findings became their own items and were fixed one at a time: hero image (`W5`, `W9`), the full video inventory (`W6`), retained channel links (`W7`), channel ordering (`W8`).
+- [x] W4: merge approved and executed — `git merge --ff-only feat/multi-page-split` then `git push bobbyludlam-website main`, and the Netlify build published within one poll (~20 s).
 
 Live checks after the deploy:
 
@@ -171,32 +119,18 @@ Branch `feat/multi-page-split`. 39 tests green; the export writes 59 HTML pages 
 
 ### T9/W8 - Google Rich Results validation
 
-- [x] W8: the watch page was validated in Google's Rich Results Test and reported clean by the user on
-      2026-12-07; the automated test still guards the required `VideoObject` properties, so a regression fails
-      the suite before it reaches the tool.
+- [x] W8: the watch page was validated in Google's Rich Results Test and reported clean by the user on 2026-12-07; the automated test still guards the required `VideoObject` properties, so a regression fails the suite before it reaches the tool.
 
 ### T10 - local review, round 1
 
-- [x] W5: the portrait moved from the biography page to the landing hero — `siteContent.json` `hero` gained
-      `image` and `image_alt`, the biography's image-only section was removed, and
-      `test_landing_hero_shows_the_portrait` asserts the image on `/` and its absence on `/biography/`.
-- [x] W6: every inventoried video is on the video page — 53 records from
-      `research/content/youtube_video_inventory.csv` plus the featured Kill Tony clip, each with real
-      `upload_date` and `duration` read from the video, a committed 1280×720 thumbnail, and its own watch
-      page. `/videos/` shows the featured clip as a card and the rest grouped by channel.
-      `test_videos_index_lists_every_video` counts one link per record.
-- [x] W7: the four comedy channel links on `/portfolio/` were left intact —
-      `curl /portfolio/ | grep -c 'youtube.com/@<channel>'` returns 1 for each of `@ShobbyComedy`,
-      `@BobbyLudlam-ql9ed`, `@bobbyludlam2475`, and `@blu301`.
+- [x] W5: the portrait moved from the biography page to the landing hero — `siteContent.json` `hero` gained `image` and `image_alt`, the biography's image-only section was removed, and `test_landing_hero_shows_the_portrait` asserts the image on `/` and its absence on `/biography/`.
+- [x] W6: every inventoried video is on the video page — 53 records from `research/content/youtube_video_inventory.csv` plus the featured Kill Tony clip, each with real `upload_date` and `duration` read from the video, a committed 1280×720 thumbnail, and its own watch page. `/videos/` shows the featured clip as a card and the rest grouped by channel. `test_videos_index_lists_every_video` counts one link per record.
+- [x] W7: the four comedy channel links on `/portfolio/` were left intact — `curl /portfolio/ | grep -c 'youtube.com/@<channel>'` returns 1 for each of `@ShobbyComedy`, `@BobbyLudlam-ql9ed`, `@bobbyludlam2475`, and `@blu301`.
 
 ### T10 - local review, round 2
 
-- [x] W8: the channel groups sort by their newest video — ShobbyComedy (20 September 2024),
-      BobbyLudlam-ql9ed (9 September 2023), blu301 (20 February 2023), bobbyludlam2475 (20 February 2021);
-      `test_video_groups_put_the_newest_channel_first` asserts the descending order.
-- [x] W9: the hero shows a face-and-mohawk crop at a readable size — `hero-portrait.jpg` is a 320×400 crop at
-      +600+330 of the source photo, scaled 3×, and `.hero-image` grew from 30rem to 32rem. The full photo
-      stays committed for the social-share metadata.
+- [x] W8: the channel groups sort by their newest video — ShobbyComedy (20 September 2024), BobbyLudlam-ql9ed (9 September 2023), blu301 (20 February 2023), bobbyludlam2475 (20 February 2021); `test_video_groups_put_the_newest_channel_first` asserts the descending order.
+- [x] W9: the hero shows a face-and-mohawk crop at a readable size — `hero-portrait.jpg` is a 320×400 crop at +600+330 of the source photo, scaled 3×, and `.hero-image` grew from 30rem to 32rem. The full photo stays committed for the social-share metadata.
 
 Data notes worth keeping: 17 of the 54 thumbnails came from YouTube's 4:3 `sddefault`/`hqdefault` variants and
 were cropped and extended to 1280×720 with ImageMagick, because Google's guidance is 16:9 and at least
@@ -208,56 +142,29 @@ were cropped and extended to 1280×720 with ImageMagick, because Google's guidan
 
 ### T8 - split the single page into pages
 
-- [x] W1: directory URLs chosen (recommended option accepted) — pages live at `/biography/` and are written
-      to `biography/index.html`.
-- [x] W2: `PAGES` in `app/pages.py` is the only page registry — routes, `nav_links()`, `landing_cards()`,
-      `sitemap_urls()`, and `exportable_pages()` all read it; `grep -rn "Page(slug=" app/pages.py` lists the
-      four content pages.
-- [x] W3: `/biography/`, `/portfolio/`, `/contact/` render through one `page.html`; `/` keeps `index.html` —
-      the route test walks all five URLs and gets 200 with distinct titles.
-- [x] W4: reserved and duplicate slugs fail at import — `test_page_registry_rejects_reserved_and_duplicate_slugs`
-      raises `RuntimeError` for both cases.
-- [x] W5: the landing page renders hero, social links, and four cards
-      (`biography/`, `portfolio/`, `videos/`, `contact/`) and no section bodies —
-      `test_homepage_renders_landing_page`.
-- [x] W6: the exporter derives the asset prefix from each page's depth — `build/portfolio/index.html` links
-      `../static/css/site.css` and the watch page links `../../static/...`; both asserted in the export test.
-- [x] W7: `summary` added to every page in `siteContent.json` and read by the landing cards — the landing
-      page shows four summaries without duplicating copy in a template.
-- [x] W8: per-page metadata in `siteMeta.json` under `pages.<slug>` with a `common` fallback, plus per-page
-      `canonical` and `og:url` — `test_pages_have_unique_titles_and_canonical_urls` checks one distinct title
-      and one correct canonical per page.
-- [x] W9: `sitemap.xml` lists every page — `grep -c '<loc>' build/sitemap.xml` returns 10 (six pages, four
-      public assets).
-- [x] W10: internal links are relative everywhere — `grep -o 'href="/[^"]*' build/index.html build/*/index.html`
-      returns nothing; nav on the watch page resolves `../../portfolio/`.
-- [x] W11: tests cover routes, titles, canonicals, relative nav, the registry guard, and the depth-aware
-      export — `.venv/bin/python -m pytest -q` reports 36 passed.
-- [x] W12: `README.md`, `AGENTS.md`, and `docs/deployment.md` describe the page registry, the published tree,
-      and the new page recipe.
+- [x] W1: directory URLs chosen (recommended option accepted) — pages live at `/biography/` and are written to `biography/index.html`.
+- [x] W2: `PAGES` in `app/pages.py` is the only page registry — routes, `nav_links()`, `landing_cards()`, `sitemap_urls()`, and `exportable_pages()` all read it; `grep -rn "Page(slug=" app/pages.py` lists the four content pages.
+- [x] W3: `/biography/`, `/portfolio/`, `/contact/` render through one `page.html`; `/` keeps `index.html` — the route test walks all five URLs and gets 200 with distinct titles.
+- [x] W4: reserved and duplicate slugs fail at import — `test_page_registry_rejects_reserved_and_duplicate_slugs` raises `RuntimeError` for both cases.
+- [x] W5: the landing page renders hero, social links, and four cards (`biography/`, `portfolio/`, `videos/`, `contact/`) and no section bodies — `test_homepage_renders_landing_page`.
+- [x] W6: the exporter derives the asset prefix from each page's depth — `build/portfolio/index.html` links `../static/css/site.css` and the watch page links `../../static/...`; both asserted in the export test.
+- [x] W7: `summary` added to every page in `siteContent.json` and read by the landing cards — the landing page shows four summaries without duplicating copy in a template.
+- [x] W8: per-page metadata in `siteMeta.json` under `pages.<slug>` with a `common` fallback, plus per-page `canonical` and `og:url` — `test_pages_have_unique_titles_and_canonical_urls` checks one distinct title and one correct canonical per page.
+- [x] W9: `sitemap.xml` lists every page — `grep -c '<loc>' build/sitemap.xml` returns 10 (six pages, four public assets).
+- [x] W10: internal links are relative everywhere — `grep -o 'href="/[^"]*' build/index.html build/*/index.html` returns nothing; nav on the watch page resolves `../../portfolio/`.
+- [x] W11: tests cover routes, titles, canonicals, relative nav, the registry guard, and the depth-aware export — `.venv/bin/python -m pytest -q` reports 36 passed.
+- [x] W12: `README.md`, `AGENTS.md`, and `docs/deployment.md` describe the page registry, the published tree, and the new page recipe.
 
 ### T9 - the video page meets Google's video guidelines
 
-- [x] W1: `app/content/videos.json` holds the record for `KZcnEGG-WDw` with slug, YouTube id, title,
-      description, `upload_date` (`2026-06-12T08:31:33-07:00`), `duration` (`PT1M11S`), thumbnail, creator,
-      and notes. Values were read from the video, not invented.
-- [x] W2: watch page per video plus a `/videos/` index (recommended option accepted) — `videos/index.html`
-      carries no `VideoObject`, so it stays a category page by Google's definition.
-- [x] W3: thumbnail committed at `app/static/images/videos/he-forgot-he-got-shot.jpg`, 1280×720, 79 KB,
-      referenced by absolute URL in the structured data (`test_video_thumbnail_is_committed`).
-- [x] W4: `VideoObject` emitted on the watch page with `name`, `thumbnailUrl`, `uploadDate`, `description`,
-      `duration`, `embedUrl`, `creator`, `url` —
-      `test_video_watch_page_has_videoobject_structured_data` parses the block, requires the three required
-      properties, parses `uploadDate` with `datetime.fromisoformat`, and matches `duration` against `PT…`.
-- [x] W5: the player is a plain server-rendered `<iframe>` with `title` and `allowfullscreen`, no fragment in
-      `src`, and no autoplay — `test_video_watch_page_embeds_player_without_a_facade` asserts the iframe is in
-      the raw HTML, which is what a click-to-load facade would break.
-- [x] W6: the watch page shows the video title as its only `<h1>`, the description, the upload date, the
-      runtime, and caption notes above the fold — no tabs, no accordions; the player is the first block.
-- [x] W7: unique title, description, canonical, and `og:type=video.other` on the watch page, plus a
-      `/videos/` entry in `siteMeta.json` so the index has its own metadata.
-- [x] W9: `AGENTS.md` records the rules as traps: server-rendered embed only, stable thumbnail URLs, one
-      watch page per video, ISO 8601 values from the real video.
+- [x] W1: `app/content/videos.json` holds the record for `KZcnEGG-WDw` with slug, YouTube id, title, description, `upload_date` (`2026-06-12T08:31:33-07:00`), `duration` (`PT1M11S`), thumbnail, creator, and notes. Values were read from the video, not invented.
+- [x] W2: watch page per video plus a `/videos/` index (recommended option accepted) — `videos/index.html` carries no `VideoObject`, so it stays a category page by Google's definition.
+- [x] W3: thumbnail committed at `app/static/images/videos/he-forgot-he-got-shot.jpg`, 1280×720, 79 KB, referenced by absolute URL in the structured data (`test_video_thumbnail_is_committed`).
+- [x] W4: `VideoObject` emitted on the watch page with `name`, `thumbnailUrl`, `uploadDate`, `description`, `duration`, `embedUrl`, `creator`, `url` — `test_video_watch_page_has_videoobject_structured_data` parses the block, requires the three required properties, parses `uploadDate` with `datetime.fromisoformat`, and matches `duration` against `PT…`.
+- [x] W5: the player is a plain server-rendered `<iframe>` with `title` and `allowfullscreen`, no fragment in `src`, and no autoplay — `test_video_watch_page_embeds_player_without_a_facade` asserts the iframe is in the raw HTML, which is what a click-to-load facade would break.
+- [x] W6: the watch page shows the video title as its only `<h1>`, the description, the upload date, the runtime, and caption notes above the fold — no tabs, no accordions; the player is the first block.
+- [x] W7: unique title, description, canonical, and `og:type=video.other` on the watch page, plus a `/videos/` entry in `siteMeta.json` so the index has its own metadata.
+- [x] W9: `AGENTS.md` records the rules as traps: server-rendered embed only, stable thumbnail URLs, one watch page per video, ISO 8601 values from the real video.
 
 `T9/W8` (Rich Results Test confirmation) needs a browser and is registered as blocked in `TODO.md`.
 
@@ -265,15 +172,9 @@ were cropped and extended to 1280×720 with ImageMagick, because Google's guidan
 
 ### T7 - keep admin assets out of the sitemap
 
-- [x] W1: `static_files()` filters `css/admin.css` and `js/admin/*` through `SITEMAP_EXCLUDED_FILES` and
-      `SITEMAP_EXCLUDED_PREFIXES` — `.venv/bin/python build_static_site.py` writes a sitemap with 4 `<loc>`
-      entries, down from 9.
-- [x] W2: `test_sitemap_excludes_admin_assets` added — `.venv/bin/python -m pytest -q` reports 26 passed;
-      clearing both constants in a scratch run restores 5 admin entries, so the assertion fails against the
-      pre-change behaviour.
-- [x] W3: deployed — `curl -s https://bobbyludlam.com/sitemap.xml | grep -c '<loc>'` returns 4, listing `/`,
-      `/static/css/site.css`, and the two images, and each of those URLs returns 200. The admin CSS and
-      scripts are still served for the local admin pages, they are just no longer advertised.
+- [x] W1: `static_files()` filters `css/admin.css` and `js/admin/*` through `SITEMAP_EXCLUDED_FILES` and `SITEMAP_EXCLUDED_PREFIXES` — `.venv/bin/python build_static_site.py` writes a sitemap with 4 `<loc>` entries, down from 9.
+- [x] W2: `test_sitemap_excludes_admin_assets` added — `.venv/bin/python -m pytest -q` reports 26 passed; clearing both constants in a scratch run restores 5 admin entries, so the assertion fails against the pre-change behaviour.
+- [x] W3: deployed — `curl -s https://bobbyludlam.com/sitemap.xml | grep -c '<loc>'` returns 4, listing `/`, `/static/css/site.css`, and the two images, and each of those URLs returns 200. The admin CSS and scripts are still served for the local admin pages, they are just no longer advertised.
 
 ## 2026-12-07 - First file-driven deploy
 
@@ -283,23 +184,10 @@ if the file's `publish = "build"` won: the repository no longer contains a `docs
 
 ### T6 - confirm the file-driven deploy
 
-- [x] W1: the build ran the new configuration — the live tree changed to the new export: `sitemap.xml`
-      dropped from 11 to 9 `<loc>` entries, `static/js/admin.js` and `static/js/gallery.js` now return 404
-      while `static/js/admin/gallery.js` returns 200. The build log was read afterwards (`T6/W3`).
-- [x] W2: both hosts serve the deploy — `curl -sI https://bobbyludlam.com/static/css/site.css` returns
-      `200 text/css` behind Cloudflare (`cf-ray`), `https://bobbyludlam.netlify.app/static/css/site.css`
-      returns `200`, the homepage carries exactly one `static/css/site.css` reference, `robots.txt` reads
-      `User-agent: *` / `Allow: /`, and the live page still renders `#biography`, `#portfolio`, `#contact`,
-      the hero `<h1>`, and the `youtube.com/embed/KZcnEGG-WDw` iframe.
-- [x] W3: the dashboard now reads the `netlify.toml` values and the build log proves each one:
-      `Custom publish path detected. Proceeding with the specified path: 'build'`,
-      `Custom build command detected. Proceeding with the specified command: 'python -m pip install -r requirements.txt && python -m pytest -q && python build_static_site.py'`,
-      `❯ Config file /opt/build/repo/netlify.toml`, `build.command from netlify.toml`,
-      `Python version set to 3.13` (`mise python@3.13.18`), `26 passed in 0.29s`,
-      `Starting to deploy site from 'build'`, `Secrets scanning complete. 45 file(s) scanned. No secrets detected`,
-      `Netlify Build completed in 2s`, `Site is live`.
-- [x] W4: the publish folder was reset in the Netlify project settings — the next build detects `build`,
-      uploads `0 new file(s)` because the published tree was already current, and the site stays live.
+- [x] W1: the build ran the new configuration — the live tree changed to the new export: `sitemap.xml` dropped from 11 to 9 `<loc>` entries, `static/js/admin.js` and `static/js/gallery.js` now return 404 while `static/js/admin/gallery.js` returns 200. The build log was read afterwards (`T6/W3`).
+- [x] W2: both hosts serve the deploy — `curl -sI https://bobbyludlam.com/static/css/site.css` returns `200 text/css` behind Cloudflare (`cf-ray`), `https://bobbyludlam.netlify.app/static/css/site.css` returns `200`, the homepage carries exactly one `static/css/site.css` reference, `robots.txt` reads `User-agent: *` / `Allow: /`, and the live page still renders `#biography`, `#portfolio`, `#contact`, the hero `<h1>`, and the `youtube.com/embed/KZcnEGG-WDw` iframe.
+- [x] W3: the dashboard now reads the `netlify.toml` values and the build log proves each one: `Custom publish path detected. Proceeding with the specified path: 'build'`, `Custom build command detected. Proceeding with the specified command: 'python -m pip install -r requirements.txt && python -m pytest -q && python build_static_site.py'`, `❯ Config file /opt/build/repo/netlify.toml`, `build.command from netlify.toml`, `Python version set to 3.13` (`mise python@3.13.18`), `26 passed in 0.29s`, `Starting to deploy site from 'build'`, `Secrets scanning complete. 45 file(s) scanned. No secrets detected`, `Netlify Build completed in 2s`, `Site is live`.
+- [x] W4: the publish folder was reset in the Netlify project settings — the next build detects `build`, uploads `0 new file(s)` because the published tree was already current, and the site stays live.
 
 The raw log was pasted into `TODO.md` for the check and removed again once these items were closed; the
 lines above are the evidence worth keeping.
@@ -311,59 +199,38 @@ the environment contract was corrected, dead files were removed, and `AGENTS.md`
 
 ### T1 - the test suite runs from a fresh clone
 
-- [x] W1: venv created and `requirements.txt` installed — `.venv/bin/python -m pytest -q` reports
-      `25 passed in 0.18s` with Flask 3.1.3, Markdown 3.11.4, pytest 9.0.3.
-- [x] W2: `README.md` carries the interpreter path and install command — it names `.venv/bin/python`,
-      the Windows equivalent, and the `No module named 'markdown'` failure the system interpreter hits.
-- [x] W3: decided to gate the deploy on tests (recommended option accepted) — `netlify.toml` runs
-      `python -m pytest -q` before the export; the suite takes 0.13–0.18 s locally.
+- [x] W1: venv created and `requirements.txt` installed — `.venv/bin/python -m pytest -q` reports `25 passed in 0.18s` with Flask 3.1.3, Markdown 3.11.4, pytest 9.0.3.
+- [x] W2: `README.md` carries the interpreter path and install command — it names `.venv/bin/python`, the Windows equivalent, and the `No module named 'markdown'` failure the system interpreter hits.
+- [x] W3: decided to gate the deploy on tests (recommended option accepted) — `netlify.toml` runs `python -m pytest -q` before the export; the suite takes 0.13–0.18 s locally.
 
 ### T2 - Netlify build settings live in the repository
 
-- [x] W1: decided to move the publish directory to `build` (recommended option accepted) — `docs/` is
-      gitignored no longer and holds prose again.
-- [x] W2: `netlify.toml` added with the install, test, and export command, `publish = "build"`, and
-      `PYTHON_VERSION = "3.13"` — `cat netlify.toml` shows all three; the build-log confirmation is `T6/W1`
-      because it needs a push.
-- [x] W3: script default and `.gitignore` aligned — a bare `.venv/bin/python build_static_site.py` wrote
-      `build/index.html`, `build/robots.txt`, `build/sitemap.xml`, `build/.nojekyll`, and `build/static/`,
-      and `git status` no longer mentions `docs/`.
-- [x] W4: `docs/deployment.md` added — `git status --short docs/` reports `?? docs/`, so the guide is
-      tracked and survives an export.
-- [x] W5: the Netlify settings table in `README.md` matches `netlify.toml` — same command, same `build`
-      publish directory, same `PYTHON_VERSION`.
+- [x] W1: decided to move the publish directory to `build` (recommended option accepted) — `docs/` is gitignored no longer and holds prose again.
+- [x] W2: `netlify.toml` added with the install, test, and export command, `publish = "build"`, and `PYTHON_VERSION = "3.13"` — `cat netlify.toml` shows all three; the build-log confirmation is `T6/W1` because it needs a push.
+- [x] W3: script default and `.gitignore` aligned — a bare `.venv/bin/python build_static_site.py` wrote `build/index.html`, `build/robots.txt`, `build/sitemap.xml`, `build/.nojekyll`, and `build/static/`, and `git status` no longer mentions `docs/`.
+- [x] W4: `docs/deployment.md` added — `git status --short docs/` reports `?? docs/`, so the guide is tracked and survives an export.
+- [x] W5: the Netlify settings table in `README.md` matches `netlify.toml` — same command, same `build` publish directory, same `PYTHON_VERSION`.
 
 ### T3 - the environment contract matches the code
 
-- [x] W1: decided against `python-dotenv` (recommended option accepted) — `.env.example` now states that
-      nothing loads `.env`, and `create_app()` still reads the process environment only.
-- [x] W2: `ADMIN_USERNAME` and `ADMIN_PASSWORD` documented — `.env.example` names both with the
-      loopback-only warning.
-- [x] W3: the `SECRET_KEY` comment corrected — it no longer points at a `config.py` this repository does
-      not have, and says no code path reads the value.
-- [x] W4: `NETLIFY_SITE_ID` and the Cloudflare pair are labelled as manual-deploy and domain-work values —
-      the header states that the Netlify build needs no secrets.
+- [x] W1: decided against `python-dotenv` (recommended option accepted) — `.env.example` now states that nothing loads `.env`, and `create_app()` still reads the process environment only.
+- [x] W2: `ADMIN_USERNAME` and `ADMIN_PASSWORD` documented — `.env.example` names both with the loopback-only warning.
+- [x] W3: the `SECRET_KEY` comment corrected — it no longer points at a `config.py` this repository does not have, and says no code path reads the value.
+- [x] W4: `NETLIFY_SITE_ID` and the Cloudflare pair are labelled as manual-deploy and domain-work values — the header states that the Netlify build needs no secrets.
 
 ### T4 - remove the unreferenced admin scripts
 
 - [x] W1: `app/static/js/admin.js` and `app/static/js/gallery.js` deleted — `grep -rn "js/admin.js\|js/gallery.js" app/templates` returns nothing, and `.venv/bin/python -m pytest -q` still reports 25 passed.
-- [x] W2: admin pages still load their modules — a test-client request returned 200 for `/admin/content`,
-      `/admin/gallery`, and `/admin/meta` with `common.js` plus `content.js`, `gallery.js`, and `meta.js`
-      respectively.
+- [x] W2: admin pages still load their modules — a test-client request returned 200 for `/admin/content`, `/admin/gallery`, and `/admin/meta` with `common.js` plus `content.js`, `gallery.js`, and `meta.js` respectively.
 
 ### T5 - retire the unused markdown content sources
 
-- [x] W1: confirmed the three markdown files were unreferenced —
-      `grep -rn "biography.md\|portfolio.md\|contact.md" --include=*.py --include=*.html --include=*.json .`
-      returns nothing outside `research/`.
-- [x] W2: moved to `research/content/` — `app/content/` now holds only `siteContent.json`,
-      `siteMeta.json`, and `gallery.json`, and the export still renders the biography, portfolio, and
-      contact sections from JSON.
+- [x] W1: confirmed the three markdown files were unreferenced — `grep -rn "biography.md\|portfolio.md\|contact.md" --include=*.py --include=*.html --include=*.json .` returns nothing outside `research/`.
+- [x] W2: moved to `research/content/` — `app/content/` now holds only `siteContent.json`, `siteMeta.json`, and `gallery.json`, and the export still renders the biography, portfolio, and contact sections from JSON.
 
 ### Conventions captured
 
-- [x] `AGENTS.md` written: local-only Flask, the export as the only production code path, the tracker
-      rules, commands, repository map, deployment, verification, traps, and prohibitions.
+- [x] `AGENTS.md` written: local-only Flask, the export as the only production code path, the tracker rules, commands, repository map, deployment, verification, traps, and prohibitions.
 
 ## 2026-12-07 - Admin metadata consolidation and layout
 
@@ -373,17 +240,14 @@ verified by `python -m pytest -q` at the time; the suite currently cannot collec
 
 ### Combine common metadata fields
 
-- [x] `admin_meta` gained a common panel for title, description, and image URL, reused by the Open Graph,
-      Twitter, and JSON-LD sections.
-- [x] `app/utils.py` loads and saves the common fields in `siteMeta.json` and drops the superseded
-      per-section copies on read.
+- [x] `admin_meta` gained a common panel for title, description, and image URL, reused by the Open Graph, Twitter, and JSON-LD sections.
+- [x] `app/utils.py` loads and saves the common fields in `siteMeta.json` and drops the superseded per-section copies on read.
 - [x] `_base.html` builds `og:*`, `twitter:*`, and the JSON-LD `Person` block from the common values.
 - [x] Orphaned code and CSS for the old per-section fields were removed.
 
 ### admin.css tweaks
 
-- [x] The `admin_meta` panels sit in a flex grid: common half width, meta and the three metadata sections
-      quarter width, with a media query that stacks them on narrow screens.
+- [x] The `admin_meta` panels sit in a flex grid: common half width, meta and the three metadata sections quarter width, with a media query that stacks them on narrow screens.
 
 ### Social media links in the header
 
@@ -395,8 +259,7 @@ verified by `python -m pytest -q` at the time; the suite currently cannot collec
 
 ### General cleanup
 
-- [x] Remaining references to the old metadata fields, unused CSS classes, and mobile layout issues were
-      cleared, and the README was updated to describe the new metadata handling.
+- [x] Remaining references to the old metadata fields, unused CSS classes, and mobile layout issues were cleared, and the README was updated to describe the new metadata handling.
 
 ## Flask scaffold
 

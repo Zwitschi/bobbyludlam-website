@@ -71,6 +71,7 @@ Work items sit under it, numbered from `W1` inside each task:
 - Reference an item as `T<n>/W<m>`. Identifiers are permanent and never reused after a task moves to `DONE.md`.
 - One action per line. A line that needs "and" to describe two outcomes is two work items.
 - Keep the action in the first clause and the proof in the second, so the line can be checked without reading the code.
+- Write each item on a single line, however long. Never wrap a work item, a `DONE.md` entry, or a register line across lines: wrapped lines read as separate items in a diff, a terminal, or a review.
 
 ### 4. Work item status fields
 
