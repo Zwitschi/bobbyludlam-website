@@ -1,23 +1,12 @@
 # TODO
 
-Current focus: `T6` — the file-driven pipeline is configured and reproducible locally; the first deploy
-that proves it is one push away.
+Current focus: nothing open. The next task starts here; read [`AGENTS.md`](AGENTS.md) for the tracking rules
+before adding one.
 
-Conventions for identifiers, status markers, and the closeout sweep are in [`AGENTS.md`](AGENTS.md).
 Markers in use: `[ ]` open, `[A]` active, `[B]` blocked, `[C]` decision needed, `[D]` deferred,
 `[x]` done with the proving command.
 
-## T6 - confirm the file-driven deploy
-
-Goal: the first build after `netlify.toml` lands proves the command, the interpreter, the test gate, and the
-publish directory.
-
-- [ ] W1: push `main` and read the build log for `build.command from netlify.toml`, `Python version: 3.13`, `25 passed`, and `Starting to deploy site from 'build'` — all four lines appear in the same build.
-- [ ] W2: check both hosts after that build — `curl -sI https://bobbyludlam.com/static/css/site.css` returns `200 text/css`, `https://bobbyludlam.netlify.app/` serves the same deploy, and `grep -c 'static/css/site.css'` on the homepage is 1.
-- [ ] W3: open the Netlify dashboard and confirm the build settings display the values from `netlify.toml` — the UI mirrors the file instead of disagreeing with it.
-- [ ] W4: remove the stale `docs` publish-directory entry if the dashboard still lists it, then redeploy — the log still reads `build`.
-
 ## Deferred and blocked
 
-Nothing deferred yet. Items that cannot proceed belong here with their identifier and an unblock
-condition, never as an unannotated line inside a task.
+- [B] T6/W3: confirm the Netlify dashboard now displays the values from `netlify.toml`; blocked by dashboard access on this machine; unblocks when someone opens Netlify → *Site configuration → Build & deploy* and reports what the fields show. The published site already proves the file won (see `DONE.md`), so this is confirmation, not diagnosis.
+- [B] T6/W4: delete a remaining `docs` publish-directory value in the dashboard, if it is still listed, then redeploy; blocked by dashboard access; unblocks with `T6/W3`. Not urgent: file settings win, and the deploy already publishes `build/`.

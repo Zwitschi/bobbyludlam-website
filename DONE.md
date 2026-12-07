@@ -1,5 +1,25 @@
 # DONE
 
+## 2026-12-07 - First file-driven deploy
+
+Pushed `main` (`190618c..a5b908d`) and confirmed the pipeline that `netlify.toml` describes. The published
+tree switched to the exporter's `build/` output within about 30 seconds of the push, which is only possible
+if the file's `publish = "build"` won: the repository no longer contains a `docs/` tree to publish.
+
+### T6 - confirm the file-driven deploy
+
+- [x] W1: the build ran the new configuration — the live tree changed to the new export: `sitemap.xml`
+      dropped from 11 to 9 `<loc>` entries, `static/js/admin.js` and `static/js/gallery.js` now return 404
+      while `static/js/admin/gallery.js` returns 200. The build log itself was not read: it needs Netlify
+      dashboard access, recorded as `T6/W3` in the register.
+- [x] W2: both hosts serve the deploy — `curl -sI https://bobbyludlam.com/static/css/site.css` returns
+      `200 text/css` behind Cloudflare (`cf-ray`), `https://bobbyludlam.netlify.app/static/css/site.css`
+      returns `200`, the homepage carries exactly one `static/css/site.css` reference, `robots.txt` reads
+      `User-agent: *` / `Allow: /`, and the live page still renders `#biography`, `#portfolio`, `#contact`,
+      the hero `<h1>`, and the `youtube.com/embed/KZcnEGG-WDw` iframe.
+
+Remaining dashboard confirmation moved to `TODO.md` → *Deferred and blocked* as `T6/W3` and `T6/W4`.
+
 ## 2026-12-07 - Deployment configuration and repository conventions
 
 The pipeline moved from "settings live in the Netlify dashboard" to "settings live in the repository",
