@@ -2,7 +2,9 @@
   "hero": {
     "eyebrow": "Story, work, and ways to connect",
     "title": "Bobby Ludlam - Comedian",
-    "intro": "Austin comedian, writer, artist, and creator working across stand-up, film, and unusually sincere big ideas."
+    "intro": "Austin comedian, writer, artist, and creator working across stand-up, film, and unusually sincere big ideas.",
+    "image": "images/bobby-ludlam-austin-1.jpg",
+    "image_alt": "Bobby Ludlam in Austin, Texas"
   },
   "biography": {
     "title": "Biography",
@@ -19,15 +21,6 @@
                 "text": "Bobby Ludlam is an Austin-based stand-up comedian, writer, artist, and creator whose work blends stand-up comedy, visual imagination, and offbeat big-idea projects."
               }
             ]
-          }
-        ]
-      },
-      {
-        "blocks": [
-          {
-            "type": "image",
-            "src": "/static/images/bobby-ludlam-austin-1.jpg",
-            "alt": "Bobby Ludlam in Austin, Texas"
           }
         ]
       },

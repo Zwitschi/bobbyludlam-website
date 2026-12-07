@@ -178,16 +178,39 @@ def _video_meta(video: dict[str, object], canonical: str) -> dict[str, str]:
     }
 
 
-def _video_cards(videos: list[dict[str, object]], current_slug: str) -> list[dict[str, object]]:
-    return [
-        {
-            "slug": video["slug"],
-            "title": video["title"],
-            "description": video.get("description", ""),
-            "href": page_href(f"videos/{video['slug']}", current_slug),
-        }
-        for video in videos
-    ]
+def _video_link(video: dict[str, object], current_slug: str) -> dict[str, str]:
+    return {
+        "slug": str(video["slug"]),
+        "title": str(video.get("title", "")),
+        "description": str(video.get("description", "")),
+        "href": page_href(f"videos/{video['slug']}", current_slug),
+        "upload_date_display": _upload_date_display(str(video.get("upload_date", ""))),
+    }
+
+
+def _featured_video(videos: list[dict[str, object]], current_slug: str) -> dict[str, str] | None:
+    for video in videos:
+        if video.get("featured"):
+            return _video_link(video, current_slug)
+    return None
+
+
+def _video_groups(videos: list[dict[str, object]], current_slug: str) -> list[dict[str, object]]:
+    """Every non-featured video, grouped by channel, in the order the records arrive (newest first)."""
+    groups: dict[str, dict[str, object]] = {}
+    for video in videos:
+        if video.get("featured"):
+            continue
+        creator = video.get("creator")
+        creator = creator if isinstance(creator, dict) else {}
+        name = str(creator.get("name") or "Other videos")
+        group = groups.setdefault(
+            name,
+            {"name": name, "url": str(creator.get("url", "")), "videos": []},
+        )
+        group["videos"].append(_video_link(video, current_slug))
+
+    return sorted(groups.values(), key=lambda group: (-len(group["videos"]), group["name"]))
 
 
 def _canonical_url(page: Page) -> str:
@@ -229,7 +252,9 @@ def _make_page_view(page: Page):
             "meta": _page_meta(_load_site_meta(current_app), page.slug, canonical),
         }
         if page.template == "videos.html":
-            context["videos"] = _video_cards(_load_videos(current_app), page.slug)
+            videos = _load_videos(current_app)
+            context["featured"] = _featured_video(videos, page.slug)
+            context["video_groups"] = _video_groups(videos, page.slug)
         return render_template(page.template, **context)
 
     view.__name__ = f"page_{page.slug.replace('/', '_')}"
@@ -270,10 +295,7 @@ def video_watch(slug: str) -> str:
             ),
         },
         video_jsonld=_video_jsonld(video, canonical),
-        other_videos=_video_cards(
-            [item for item in videos if item["slug"] != slug],
-            f"videos/{slug}",
-        ),
+        videos_href=page_href("videos", f"videos/{slug}"),
         nav_links=nav_links(f"videos/{slug}"),
         meta=_video_meta(video, canonical),
         og_type="video.other",

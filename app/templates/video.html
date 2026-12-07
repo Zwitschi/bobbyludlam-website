@@ -48,14 +48,9 @@
   {% endif %}
 </section>
 
-{% if other_videos %}
 <section class="content-section">
-  <h2>More videos</h2>
-  <ul class="video-list">
-    {% for item in other_videos %}
-    <li><a href="{{ item.href }}">{{ item.title }}</a></li>
-    {% endfor %}
-  </ul>
+  <p class="video-meta">
+    <a href="{{ videos_href }}">All videos</a>
+  </p>
 </section>
-{% endif %}
 {% endblock %}

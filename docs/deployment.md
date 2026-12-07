@@ -31,7 +31,7 @@ build/
   portfolio/index.html
   contact/index.html
   videos/index.html       video index
-  videos/<slug>/index.html  watch page with VideoObject markup
+  videos/<slug>/index.html  one watch page per video, with VideoObject markup
   static/                 css, js, images (including videos/ thumbnails)
   robots.txt  sitemap.xml  .nojekyll
 ```
@@ -58,7 +58,7 @@ Details that matter:
 - `command` runs in Bash from the base directory. The explicit `pip install` repeats a step Netlify
   already performs when it detects `requirements.txt`; it costs under a second and removes the dependency
   on that detection firing.
-- The `pytest` step runs 36 tests in about 0.2 s. It is a gate: a red suite stops the deploy before the
+- The `pytest` step runs 39 tests in about 0.2 s. It is a gate: a red suite stops the deploy before the
   export.
 - `PYTHON_VERSION` takes `x.y` and the build image installs any official CPython release. Local work runs
   3.15.2; the export uses nothing version-specific, so 3.13 is pinned for build-image certainty. Bumping it
@@ -173,7 +173,7 @@ The CLI has no rollback command.
 ## Costs and limits
 
 - Builds consume Netlify build minutes according to the site's plan.
-- A build clones the repo, installs three pinned packages, runs 36 tests, and writes six pages plus assets, so it takes
+- A build clones the repo, installs three pinned packages, runs 39 tests, and writes one page per record (59 HTML pages today, 9 MB), so it takes
   roughly a minute of wall time and well under that in compute.
 - Deploy previews consume build minutes too. If that becomes a problem, add an `ignore` command to
   `[build]` so doc-only pushes skip the build.

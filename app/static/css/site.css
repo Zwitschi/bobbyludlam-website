@@ -266,6 +266,7 @@ h1 {
   }
 
   .section-nav,
+  .social-nav,
   .eyebrow,
   .hero h1 {
     grid-column: 1 / -1;
@@ -739,4 +740,19 @@ h3 {
   padding-left: 1.1rem;
   display: grid;
   gap: 0.4rem;
+}
+
+.video-date {
+  display: inline-block;
+  margin-left: 0.5rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.featured-video {
+  margin-top: 1.25rem;
+}
+
+.featured-video .landing-card {
+  border-color: rgba(190, 242, 100, 0.4);
 }

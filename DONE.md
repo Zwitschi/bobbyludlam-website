@@ -1,5 +1,33 @@
 # DONE
 
+## 2026-12-07 - Review round 1: hero portrait, all videos, channel links
+
+Branch `feat/multi-page-split`. 39 tests green; the export writes 59 HTML pages from 54 video records.
+
+### T9/W8 - Google Rich Results validation
+
+- [x] W8: the watch page was validated in Google's Rich Results Test and reported clean by the user on
+      2026-12-07; the automated test still guards the required `VideoObject` properties, so a regression fails
+      the suite before it reaches the tool.
+
+### T10 - local review, round 1
+
+- [x] W5: the portrait moved from the biography page to the landing hero — `siteContent.json` `hero` gained
+      `image` and `image_alt`, the biography's image-only section was removed, and
+      `test_landing_hero_shows_the_portrait` asserts the image on `/` and its absence on `/biography/`.
+- [x] W6: every inventoried video is on the video page — 53 records from
+      `research/content/youtube_video_inventory.csv` plus the featured Kill Tony clip, each with real
+      `upload_date` and `duration` read from the video, a committed 1280×720 thumbnail, and its own watch
+      page. `/videos/` shows the featured clip as a card and the rest grouped by channel.
+      `test_videos_index_lists_every_video` counts one link per record.
+- [x] W7: the four comedy channel links on `/portfolio/` were left intact —
+      `curl /portfolio/ | grep -c 'youtube.com/@<channel>'` returns 1 for each of `@ShobbyComedy`,
+      `@BobbyLudlam-ql9ed`, `@bobbyludlam2475`, and `@blu301`.
+
+Data notes worth keeping: 17 of the 54 thumbnails came from YouTube's 4:3 `sddefault`/`hqdefault` variants and
+were cropped and extended to 1280×720 with ImageMagick, because Google's guidance is 16:9 and at least
+1200 px wide. Titles come from YouTube's oEmbed endpoint, not from the inventory labels.
+
 ## 2026-12-07 - Multi-page split and the video watch page
 
 `feat/multi-page-split`, commit `5c51d09`. 36 tests green, export writes six pages.

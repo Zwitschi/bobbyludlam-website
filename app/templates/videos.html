@@ -9,15 +9,39 @@
   {% endif %}
 </header>
 
-<section class="landing-cards" aria-label="Videos">
-  {% for video in videos %}
-  <a class="landing-card" href="{{ video.href }}">
-    <h2>{{ video.title }}</h2>
-    {% if video.description %}
-    <p>{{ video.description }}</p>
+{% if featured %}
+<section class="featured-video" aria-label="Featured video">
+  <a class="landing-card" href="{{ featured.href }}">
+    <p class="eyebrow">Featured</p>
+    <h2>{{ featured.title }}</h2>
+    {% if featured.description %}
+    <p>{{ featured.description }}</p>
     {% endif %}
     <span class="landing-card-cta">Watch</span>
   </a>
-  {% endfor %}
 </section>
+{% endif %}
+
+{% for group in video_groups %}
+<section class="content-section">
+  <div class="section-heading">
+    <h2>
+      {% if group.url %}
+      <a href="{{ group.url }}" target="_blank" rel="noopener noreferrer"
+        >{{ group.name }}</a
+      >
+      {% else %}{{ group.name }}{% endif %}
+    </h2>
+    <p class="section-label">{{ group.videos | length }} video{% if group.videos | length != 1 %}s{% endif %}</p>
+  </div>
+  <ul class="video-list">
+    {% for video in group.videos %}
+    <li>
+      <a href="{{ video.href }}">{{ video.title }}</a>
+      <span class="video-date">{{ video.upload_date_display }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endfor %}
 {% endblock %}

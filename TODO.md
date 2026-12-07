@@ -1,7 +1,8 @@
 # TODO
 
-Current focus: `T10/W2` — the pages are built and verified on `feat/multi-page-split`; the next move is the
-browser review. Netlify only builds `main`, so nothing here can reach production before the merge in `T10`.
+Current focus: `T10/W2` — the first review round is implemented (`W5`-`W7`) and waiting for a second look on
+`feat/multi-page-split`. Netlify only builds `main`, so nothing here can reach production before the merge in
+`T10`.
 
 Markers in use: `[ ]` open, `[A]` active, `[B]` blocked, `[C]` decision needed, `[D]` deferred,
 `[x]` done with the proving command.
@@ -20,13 +21,18 @@ Goal: the pages are reviewed in a browser on this branch before anything is merg
       `/admin/preview` behind `admin`/`admin`. Question: is the split, the landing-page summary, and the video
       page approved as built? Recommended: review the video page against a real Google Rich Results Test run
       before approving.
-- [ ] W3: fix whatever the review found — each finding becomes its own work item under `T8`, `T9`, or `T10`,
-      fixed and verified, never patched silently in the review commit.
+- [x] W3: review findings logged as their own items (`W5`-`W7`) instead of being patched silently.
+- [x] W5: move the portrait from the biography page into the landing hero — `test_landing_hero_shows_the_portrait`
+      asserts `class="hero-image"` and the image path on `/` and neither on `/biography/`.
+- [x] W6: list every inventoried YouTube video on the video page — `videos.json` now holds 54 records
+      (53 from `research/content/youtube_video_inventory.csv` plus the featured Kill Tony clip), `/videos/`
+      groups them by channel, and `test_videos_index_lists_every_video` counts one link per record.
+- [x] W7: keep the comedy channel links on the `Comedy` section of `/portfolio/` — all four
+      (`@ShobbyComedy`, `@BobbyLudlam-ql9ed`, `@bobbyludlam2475`, `@blu301`) still render once each.
 - [C] W4: approve the merge — question: merge `feat/multi-page-split` into `main` now, which deploys on
       push? Recommended: merge only after `W2` and `W3` are clear, then run the live checks from
       `docs/deployment.md` and record them in `DONE.md`.
 
 ## Deferred and blocked
 
-- [B] T9/W8: run the watch page through Google's Rich Results Test and record the result; blocked by the tool being browser-only on this machine; unblocks when someone pastes `build/videos/he-forgot-he-got-shot/index.html` into the *Code* tab of <https://search.google.com/test/rich-results>. The page's own test already asserts the required properties parse, so this is confirmation against Google's validator, not diagnosis.
 - [B] T10/W2, T10/W4: the browser review and the merge decision; blocked by the user being at the keyboard; unblocks when the pages have been looked at.

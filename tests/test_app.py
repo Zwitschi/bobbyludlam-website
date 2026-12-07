@@ -423,6 +423,48 @@ def test_sitemap_lists_pages_and_videos() -> None:
     assert "<loc>http://localhost/biography/</loc>" in xml
 
 
+def test_landing_hero_shows_the_portrait() -> None:
+    client = app.test_client()
+
+    home = client.get("/").get_data(as_text=True)
+    biography = client.get("/biography/").get_data(as_text=True)
+
+    assert 'class="hero-image"' in home
+    assert "/static/images/bobby-ludlam-austin-1.jpg" in home
+    assert 'alt="Bobby Ludlam in Austin, Texas"' in home
+    assert 'class="hero-image"' not in biography
+
+
+def test_every_video_record_is_complete() -> None:
+    videos = app_module._load_videos(app)
+    slugs = [video["slug"] for video in videos]
+
+    assert videos, "videos.json must not be empty"
+    assert len(slugs) == len(set(slugs))
+
+    for video in videos:
+        assert video["youtube_id"], video["slug"]
+        assert video["title"], video["slug"]
+        datetime.fromisoformat(video["upload_date"])
+        assert re.fullmatch(r"PT(?:\d+H)?(?:\d+M)?(?:\d+S)?", video["duration"])
+        assert video["creator"]["name"]
+        assert video["creator"]["url"].startswith("https://")
+        thumbnail = Path(app.root_path) / "static" / video["thumbnail"]
+        assert thumbnail.exists(), video["thumbnail"]
+        assert thumbnail.stat().st_size > 5_000, video["thumbnail"]
+
+
+def test_videos_index_lists_every_video() -> None:
+    videos = app_module._load_videos(app)
+    html = app.test_client().get("/videos/").get_data(as_text=True)
+
+    links = re.findall(r'href="\.\./videos/([a-z0-9-]+)/"', html)
+    assert len(links) == len(videos)
+    assert len(set(links)) == len(links)
+    for video in videos:
+        assert video["slug"] in links
+
+
 def test_unknown_page_slug_returns_404() -> None:
     client = app.test_client()
 
