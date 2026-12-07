@@ -1,10 +1,19 @@
 # TODO
 
-Current focus: nothing open. The next task starts here; read [`AGENTS.md`](AGENTS.md) for the tracking rules
-before adding one.
+Current focus: `T7` — the sitemap still advertises the admin CSS and the four admin scripts.
 
 Markers in use: `[ ]` open, `[A]` active, `[B]` blocked, `[C]` decision needed, `[D]` deferred,
 `[x]` done with the proving command.
+
+## T7 - keep admin assets out of the sitemap
+
+Goal: `sitemap.xml` advertises what a visitor or crawler should reach, not the admin surface. `static_files()`
+in `app/utils.py` currently lists every file under `app/static/`, which puts `css/admin.css` and the four
+`js/admin/*` modules in the published sitemap.
+
+- [ ] W1: exclude `css/admin.css` and `js/admin/*` in `static_files()` — `grep -c '<loc>' build/sitemap.xml` drops from 9 to 4.
+- [ ] W2: add a regression test in `tests/test_app.py` asserting `/sitemap.xml` contains no `admin` path — `.venv/bin/python -m pytest -q` passes and the new test fails against the pre-change code.
+- [ ] W3: rebuild, push, and check the live sitemap — `curl -s https://bobbyludlam.com/sitemap.xml | grep -c '<loc>'` returns 4 and every listed URL still answers 200.
 
 ## Deferred and blocked
 
