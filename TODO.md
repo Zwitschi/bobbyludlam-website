@@ -1,7 +1,7 @@
 # TODO
 
-Current focus: `T12` — the interface trips six of the `de-ai-ui` banned patterns; the audit and plan are below,
-waiting for approval. `T11` stays open behind it.
+Current focus: `T12/W8` — the flat restyle is built on `feat/de-ai-ui` and waiting for a browser review.
+`T11` and `T13` stay open behind it.
 
 Markers in use: `[ ]` open, `[A]` active, `[B]` blocked, `[C]` decision needed, `[D]` deferred,
 `[x]` done with the proving command.
@@ -28,15 +28,26 @@ The neon mood is deliberate brand, not an accident. This pass removes it because
 gradients; the alternative, if you want to keep some of it, is a single accent border or a flat accent colour
 with no glow, which I would note in the CSS as an intentional exception.
 
-- [ ] W1: flatten the surfaces — `--surface` becomes an opaque colour, `backdrop-filter` is removed everywhere, and sections carry a 1px border instead of a translucent blur.
-- [ ] W2: remove the glow — delete `@keyframes glow`, `pulse`, and `drift`, the `text-shadow` on headings, the `body::before/::after` blobs, and every outer-glow `box-shadow`; hover and focus states change border or background only.
-- [ ] W3: remove the gradients — replace all 21 `linear-gradient`/`radial-gradient` backgrounds with solid colours, including the body, `.content-section`, `.site-footer`, nav hover, and the current-page nav state; drop `--accent: #7c3aed` so nothing purple remains.
-- [ ] W4: retire the pills — nav links become rectangles with a bottom border for the current page, keeping a 44px minimum height on mobile.
-- [ ] W5: drop the uppercase kickers — remove the `.eyebrow` styling from the hero and page headers (keep the copy as a normal lead sentence where it carries meaning), and render the video-group count as ordinary text next to the heading.
-- [ ] W6: one radius, not a ladder — a single small radius for cards and the player, square images and figures; delete `--radius-lg`/`--radius-md`/`--radius-sm`.
-- [ ] W7: un-nest the framed figure on `/portfolio/` — image plus caption, no inner panel, so nothing is a card inside a card.
-- [ ] W8: verify and review — `.venv/bin/python -m pytest -q` green, export rebuilt, screenshots at 375/768/1440 px before and after, then a local review on a branch before any merge.
-- [ ] W9: write the rule into `AGENTS.md` conventions — flat opaque surfaces, 1px borders, no glow/gradient/glass/pill/kicker — so the next edit does not bring it back.
+- [x] W1: flatten the surfaces — `--surface` becomes an opaque colour, `backdrop-filter` is removed everywhere, and sections carry a 1px border instead of a translucent blur.
+- [x] W2: remove the glow — delete `@keyframes glow`, `pulse`, and `drift`, the `text-shadow` on headings, the `body::before/::after` blobs, and every outer-glow `box-shadow`; hover and focus states change border or background only.
+- [x] W3: remove the gradients — replace all 21 `linear-gradient`/`radial-gradient` backgrounds with solid colours, including the body, `.content-section`, `.site-footer`, nav hover, and the current-page nav state; drop `--accent: #7c3aed` so nothing purple remains.
+- [x] W4: retire the pills — nav links become rectangles with a bottom border for the current page, keeping a 44px minimum height on mobile.
+- [x] W5: drop the uppercase kickers — remove the `.eyebrow` styling from the hero and page headers (keep the copy as a normal lead sentence where it carries meaning), and render the video-group count as ordinary text next to the heading.
+- [x] W6: one radius, not a ladder — a single small radius for cards and the player, square images and figures; delete `--radius-lg`/`--radius-md`/`--radius-sm`.
+- [x] W7: un-nest the framed figure on `/portfolio/` — image plus caption, no inner panel, so nothing is a card inside a card.
+- [A] W8: verify and review — automated part done: `.venv/bin/python -m pytest -q` reports 40 passed, the export rebuilt, and a class audit shows every class in `build/` is styled and no banned declaration survives. Browser screenshots are not possible on this machine (no headless browser), so the visual check is the user's review on `feat/de-ai-ui`; still open until that happens.
+- [x] W9: write the rule into `AGENTS.md` conventions — flat opaque surfaces, 1px borders, no glow/gradient/glass/pill/kicker — so the next edit does not bring it back.
+
+## T13 - the admin stylesheet still carries the old look
+
+Goal: the local admin matches the flat visual rules, or the difference is a recorded decision.
+
+`app/static/css/admin.css` was out of scope for `T12` and still contains 5 gradient declarations, 3
+box-shadows, a keyframe animation, and 21 `border-radius` rules. The admin is local-only, which is why it was
+not bundled into the public restyle.
+
+- [C] W1: decide whether the admin needs the same pass — question: restyle `admin.css` to the same flat rules, or accept a themed admin? Recommended: restyle it, because the editor is the one screen used daily and a second visual language costs more than it saves.
+- [ ] W2: apply the decision and record the outcome — `.venv/bin/python -m pytest -q` still green and the admin pages load with no console errors.
 
 ## T11 - the sitemap lists 54 raw thumbnails
 

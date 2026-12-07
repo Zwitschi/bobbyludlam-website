@@ -11,10 +11,10 @@
 
 {% block content %}
 <header class="hero page-hero">
-  <p class="eyebrow">
+  <h1>{{ video.title }}</h1>
+  <p class="video-byline">
     {% if video.creator.name %}{{ video.creator.name }} · {% endif %}{{ video.upload_date_display }}
   </p>
-  <h1>{{ video.title }}</h1>
   {% if video.description %}
   <p class="intro">{{ video.description }}</p>
   {% endif %}

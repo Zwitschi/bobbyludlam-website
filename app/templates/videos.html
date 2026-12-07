@@ -2,7 +2,6 @@
 
 {% block content %}
 <header class="hero page-hero">
-  <p class="eyebrow">{{ page.label }}</p>
   <h1>{{ page_data.title }}</h1>
   {% if page_data.summary %}
   <p class="intro">{{ page_data.summary }}</p>
@@ -12,8 +11,8 @@
 {% if featured %}
 <section class="featured-video" aria-label="Featured video">
   <a class="landing-card" href="{{ featured.href }}">
-    <p class="eyebrow">Featured</p>
     <h2>{{ featured.title }}</h2>
+    <p class="card-note">Featured video</p>
     {% if featured.description %}
     <p>{{ featured.description }}</p>
     {% endif %}
@@ -32,7 +31,7 @@
       >
       {% else %}{{ group.name }}{% endif %}
     </h2>
-    <p class="section-label">{{ group.videos | length }} video{% if group.videos | length != 1 %}s{% endif %}</p>
+    <p class="video-count">{{ group.videos | length }} video{% if group.videos | length != 1 %}s{% endif %}</p>
   </div>
   <ul class="video-list">
     {% for video in group.videos %}
