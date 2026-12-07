@@ -14,8 +14,10 @@ Goal: the pages are reviewed in a browser on this branch before anything is merg
 - [x] W1: the branch serves everything — `.venv/bin/python run.py` on loopback answers 200 for `/`,
       `/biography/`, `/portfolio/`, `/videos/`, `/videos/he-forgot-he-got-shot/`, and `/contact/`, and
       `.venv/bin/python build_static_site.py` writes six pages plus assets without errors.
-- [C] W2: the user reviews the local pages — open `http://127.0.0.1:5000/`, then each page, at desktop and
-      mobile widths, and report problems. Question: is the split, the landing-page summary, and the video
+- [C] W2: the user reviews the local pages — a dev server on this branch is running at
+      `http://127.0.0.1:8131/` (ports 5000 and 5001 are held by other projects on this machine). Open `/`, then
+      each page, at desktop and mobile widths, and report problems. The admin preview is at
+      `/admin/preview` behind `admin`/`admin`. Question: is the split, the landing-page summary, and the video
       page approved as built? Recommended: review the video page against a real Google Rich Results Test run
       before approving.
 - [ ] W3: fix whatever the review found — each finding becomes its own work item under `T8`, `T9`, or `T10`,
