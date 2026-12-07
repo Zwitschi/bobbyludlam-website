@@ -254,7 +254,16 @@ Rollback is Netlify UI → *Deploys* → pick the last good deploy → *Publish 
 - Thumbnails are 1280×720 JPEG and 16:9. YouTube only serves `maxresdefault` for some clips; when it does not, fetch `sddefault`/`hqdefault` and run `magick <file> -resize '1280x720^' -gravity center -extent 1280x720 -strip -quality 82 <file>`.
 - The video player stays a plain server-rendered `<iframe>`. A click-to-load facade, a JavaScript-injected embed, or an `#fragment` in the `src` all make the video invisible to Google.
 - Visual rules, enforced by review rather than a linter: flat surfaces with a 1px border; light radii from `--radius` (panels) and `--radius-sm` (controls, images), never a ladder; gradients allowed for washes and page-header bands; no neon glow, no `text-shadow` on headings, no `backdrop-filter`, no shadows, no pill shapes, no uppercase kicker labels. `app/static/css/site.css` opens with that rule; do not reintroduce a glow or a shadow without saying so in the commit.
-- Backgrounds are generated locally with ComfyUI (Krea 2 Turbo, 1920×1080, 8 steps) and committed as WebP under `app/static/images/backgrounds/`. The body washes the backstage brick under a dark overlay; page headers use the venue-night photo. Regenerate rather than editing a screenshot, and keep the overlay dark enough for body text.
+- Backgrounds are generated locally with ComfyUI (Krea 2 Turbo, 1920×1080, 8 steps, prompt set in `/tmp` during the session) in the Grand Theft Auto loading-screen idiom: cel-shaded, halftone dots, sunset palette. Committed as WebP under `app/static/images/backgrounds/`:
+
+  | File | Theme | Used by |
+  | --- | --- | --- |
+  | `stage.webp` | stand-up comedy (empty stage, mic, stool) | body background and the `/videos/` band |
+  | `texas.webp` | Austin honky-tonk and skyline | `/biography/` band |
+  | `california.webp` | palm boulevard sunset | `/portfolio/` band |
+  | `psychedelic.webp` | swirling desert | `/contact/` band |
+
+  The bands are pre-cropped to drop generated signage, which is unreadable anyway. Bands are selected with `body[data-page]` from `_base.html`; add a page and it falls back to the stage band. Regenerate from the prompt rather than editing pixels, and keep the wash dark enough for body text.
 - Asset URLs in templates use `url_for('static', filename='...')`. The exporter rewrites the literal `"/static/` prefix to a relative `static/`, so an absolute `/static/...` written by hand in a template is the one thing that still breaks under a path prefix.
 - The admin writes into the repository. Run it on loopback only, and export `ADMIN_USERNAME`/`ADMIN_PASSWORD` before binding to anything other than `127.0.0.1`; the defaults are `admin`/`admin`.
 - Secrets: `.env` is gitignored and `.env.example` is the documented contract, including that nothing loads the file. `os.getenv` sees only real environment variables, so export the values in the shell.

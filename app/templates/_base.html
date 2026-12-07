@@ -49,7 +49,7 @@
     />
     {% block extra_head %}{% endblock %}
   </head>
-  <body>
+  <body{% if page is defined and page %} data-page="{{ page.slug }}"{% endif %}>
     <nav class="site-nav section-nav" aria-label="Site sections">
       {% for link in nav_links %}
       <a
