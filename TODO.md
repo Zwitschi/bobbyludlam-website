@@ -32,8 +32,8 @@ Goal: the pages are reviewed in a browser on this branch before anything is merg
 - [x] W8: order the video page by channel recency — the channel groups sort by their newest video date,
       so `/videos/` now reads ShobbyComedy (20 Sep 2024), BobbyLudlam-ql9ed (9 Sep 2023), blu301 (20 Feb 2023),
       bobbyludlam2475 (20 Feb 2021); `test_video_groups_put_the_newest_channel_first` holds the order.
-- [x] W9: crop the hero image to the face and mohawk and enlarge it — `hero-portrait.jpg` (960×1200) replaced
-      the full-length photo in the hero, `.hero-image` grew from 30rem to 32rem, and
+- [x] W9: crop the hero image to the face and mohawk and enlarge it — after a second pass the crop is
+      220×280 at +635+350, scaled 4× to 880×1120 (`hero-portrait.jpg`), `.hero-image` is 32rem, and
       `test_landing_hero_shows_the_portrait` asserts the crop and its alt text.
 - [C] W4: approve the merge — question: merge `feat/multi-page-split` into `main` now, which deploys on
       push? Recommended: merge only after `W2` and `W3` are clear, then run the live checks from

@@ -132,7 +132,8 @@ plain server-rendered `<iframe>` — no click-to-load facade, no fragment in the
 paths under `app/static/images/videos/`, normalised to 1280×720 so they meet Google's 16:9 guidance.
 
 The landing hero uses `app/static/images/hero-portrait.jpg`, a crop of the source photo around the face and
-mohawk, upscaled 3×. The full photo stays at `bobby-ludlam-austin-1.jpg` and remains the social-share image.
+mohawk, upscaled 4×. The full photo stays at `bobby-ludlam-austin-1.jpg` and remains the social-share image.
+
 
 
 The admin preview (`/admin/preview`) still renders every section on one page, so the editor shows all copy at
