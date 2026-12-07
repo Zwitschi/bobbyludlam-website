@@ -1,9 +1,42 @@
 # TODO
 
-Current focus: `T11` — the sitemap lists every video thumbnail as a URL.
+Current focus: `T12` — the interface trips six of the `de-ai-ui` banned patterns; the audit and plan are below,
+waiting for approval. `T11` stays open behind it.
 
 Markers in use: `[ ]` open, `[A]` active, `[B]` blocked, `[C]` decision needed, `[D]` deferred,
 `[x]` done with the proving command.
+
+## T12 - remove the AI-default visual patterns
+
+Goal: the site stops reading as a generated dark-neon template: no glass, no glow, no gradients, no pills, no
+uppercase kickers, no radius on everything. Same content, same pages, plainer presentation.
+
+Audit against the `de-ai-ui` list, with where each one lives:
+
+| Banned pattern | Present | Evidence |
+| --- | --- | --- |
+| Pill buttons/tags on more than a third of interactive elements | yes | `.section-nav a { border-radius: 999px }` (`site.css:176`) styles the site nav, five links on every page |
+| Glass panels | yes | `--surface: rgba(10, 12, 24, 0.84)` plus `backdrop-filter: blur(10px)` on `.hero`, `.content-section`, `.site-footer` (`site.css:135-138`) |
+| Neon glow | yes | `.hero h1` text-shadow + `animation: glow` (`site.css:243-244`, keyframes at 612), blurred `body::before/::after` blobs with `mix-blend-mode: screen` and `pulse`, nav hover `0 0 18px` cyan, card hover outer glow |
+| Purple gradients | yes | `--accent: #7c3aed` inside `linear-gradient(135deg, var(--accent), var(--accent-strong))` (`site.css:186`, `630`), 21 gradient declarations overall incl. the body's four radial washes |
+| Small uppercase kicker above headings | yes | `.eyebrow` uppercase + `0.22em` tracking on every page above the `<h1>`; `.section-label` uppercase above the video-group `<h2>` (`site.css:221`, `355`) |
+| Rounded corners everywhere | yes | `--radius-lg: 30px`, `--radius-md: 20px`, `--radius-sm: 14px` applied to hero, sections, cards, figures, images, nav |
+| Cards inside cards | borderline | `.content-figure` is a bordered, padded, shadowed box inside `.content-section` on `/portfolio/` |
+| Emoji as icons, arrow on every link, three cards with icons on top | no | markup uses text CTAs; the only emoji are inside YouTube titles, which is content |
+
+The neon mood is deliberate brand, not an accident. This pass removes it because the skill bans glow and
+gradients; the alternative, if you want to keep some of it, is a single accent border or a flat accent colour
+with no glow, which I would note in the CSS as an intentional exception.
+
+- [ ] W1: flatten the surfaces — `--surface` becomes an opaque colour, `backdrop-filter` is removed everywhere, and sections carry a 1px border instead of a translucent blur.
+- [ ] W2: remove the glow — delete `@keyframes glow`, `pulse`, and `drift`, the `text-shadow` on headings, the `body::before/::after` blobs, and every outer-glow `box-shadow`; hover and focus states change border or background only.
+- [ ] W3: remove the gradients — replace all 21 `linear-gradient`/`radial-gradient` backgrounds with solid colours, including the body, `.content-section`, `.site-footer`, nav hover, and the current-page nav state; drop `--accent: #7c3aed` so nothing purple remains.
+- [ ] W4: retire the pills — nav links become rectangles with a bottom border for the current page, keeping a 44px minimum height on mobile.
+- [ ] W5: drop the uppercase kickers — remove the `.eyebrow` styling from the hero and page headers (keep the copy as a normal lead sentence where it carries meaning), and render the video-group count as ordinary text next to the heading.
+- [ ] W6: one radius, not a ladder — a single small radius for cards and the player, square images and figures; delete `--radius-lg`/`--radius-md`/`--radius-sm`.
+- [ ] W7: un-nest the framed figure on `/portfolio/` — image plus caption, no inner panel, so nothing is a card inside a card.
+- [ ] W8: verify and review — `.venv/bin/python -m pytest -q` green, export rebuilt, screenshots at 375/768/1440 px before and after, then a local review on a branch before any merge.
+- [ ] W9: write the rule into `AGENTS.md` conventions — flat opaque surfaces, 1px borders, no glow/gradient/glass/pill/kicker — so the next edit does not bring it back.
 
 ## T11 - the sitemap lists 54 raw thumbnails
 
