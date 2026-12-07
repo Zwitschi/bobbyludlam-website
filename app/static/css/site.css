@@ -253,7 +253,7 @@ h1 {
 }
 
 .hero-image {
-  width: min(100%, 30rem);
+  width: min(100%, 32rem);
   max-width: 100%;
   height: auto;
   border-radius: calc(var(--radius-md) + 4px);

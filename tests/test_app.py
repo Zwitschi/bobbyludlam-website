@@ -430,8 +430,8 @@ def test_landing_hero_shows_the_portrait() -> None:
     biography = client.get("/biography/").get_data(as_text=True)
 
     assert 'class="hero-image"' in home
-    assert "/static/images/bobby-ludlam-austin-1.jpg" in home
-    assert 'alt="Bobby Ludlam in Austin, Texas"' in home
+    assert "/static/images/hero-portrait.jpg" in home
+    assert 'alt="Bobby Ludlam, mohawk and sunglasses, in Austin, Texas"' in home
     assert 'class="hero-image"' not in biography
 
 
@@ -452,6 +452,25 @@ def test_every_video_record_is_complete() -> None:
         thumbnail = Path(app.root_path) / "static" / video["thumbnail"]
         assert thumbnail.exists(), video["thumbnail"]
         assert thumbnail.stat().st_size > 5_000, video["thumbnail"]
+
+
+def test_video_groups_put_the_newest_channel_first() -> None:
+    from app.pages import _video_groups
+
+    videos = app_module._load_videos(app)
+    groups = _video_groups(videos, "videos")
+    stamps = [group["videos"][0]["upload_date_display"] for group in groups]
+
+    newest: dict[str, datetime] = {}
+    for video in videos:
+        if video.get("featured"):
+            continue
+        name = str((video.get("creator") or {}).get("name") or "Other videos")
+        stamp = datetime.fromisoformat(video["upload_date"])
+        newest[name] = max(newest.get(name, stamp), stamp)
+    ordered = [newest[str(group["name"])] for group in groups]
+
+    assert ordered == sorted(ordered, reverse=True), stamps
 
 
 def test_videos_index_lists_every_video() -> None:

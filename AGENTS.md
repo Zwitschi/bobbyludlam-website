@@ -179,7 +179,7 @@ A commit that leaves the trackers describing a different repository is unfinishe
 | `app/templates/admin/` | Admin shell, navigation, three editors, preview, metadata partials | shared layout is `admin_base.html` |
 | `app/static/css/site.css`, `app/static/css/admin.css` | Public and admin styling | no build step, edit directly |
 | `app/static/js/admin/{common,content,gallery,meta}.js` | Per-editor behaviour: dirty state, preview, saves | loaded directly by the four admin templates |
-| `app/static/images/` | Site images and admin uploads | committed; uploading through the admin adds files here, commit them on purpose |
+| `app/static/images/` | Site images and admin uploads; `hero-portrait.jpg` is the landing hero crop | committed; uploading through the admin adds files here, commit them on purpose |
 | `app/static/images/videos/` | Video thumbnails, 1280×720 JPEG, one stable path per video | committed; the `thumbnailUrl` in structured data must keep resolving |
 | `app/content/siteContent.json` | Hero and the section list | the source of truth for copy |
 | `app/content/siteMeta.json` | Shared meta, keywords, OG, Twitter, JSON-LD, footer | the source of truth for metadata |
@@ -249,6 +249,7 @@ Rollback is Netlify UI → *Deploys* → pick the last good deploy → *Publish 
 - `PAGES` validates itself at import: duplicate, malformed, or reserved slugs (`admin`, `static`, `robots`, `sitemap`, `api`, `assets`) raise instead of half-working.
 - Internal links are relative (`page_href()`), never root-absolute, so the export works at any host or path prefix. Asset links are rewritten per page depth by the exporter.
 - A new video means one record in `app/content/videos.json` plus a thumbnail at `app/static/images/videos/<id>.jpg`. `upload_date` and `duration` must be real ISO 8601 values (`2026-06-12T08:31:33-07:00`, `PT1M11S`) taken from the video, never invented for markup.
+- The landing hero portrait is a derived asset: `hero-portrait.jpg` is a 320×400 crop at +600+330 of `bobby-ludlam-austin-1.jpg`, scaled 3× with `-unsharp 0x1+0.6+0.02`. Regenerate it from the source rather than editing it, and keep `hero.image_width`/`hero.image_height` in `siteContent.json` in step.
 - Thumbnails are 1280×720 JPEG and 16:9. YouTube only serves `maxresdefault` for some clips; when it does not, fetch `sddefault`/`hqdefault` and run `magick <file> -resize '1280x720^' -gravity center -extent 1280x720 -strip -quality 82 <file>`.
 - The video player stays a plain server-rendered `<iframe>`. A click-to-load facade, a JavaScript-injected embed, or an `#fragment` in the `src` all make the video invisible to Google.
 - Asset URLs in templates use `url_for('static', filename='...')`. The exporter rewrites the literal `"/static/` prefix to a relative `static/`, so an absolute `/static/...` written by hand in a template is the one thing that still breaks under a path prefix.

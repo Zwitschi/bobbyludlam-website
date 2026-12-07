@@ -124,12 +124,16 @@ Video pages are data-driven: `app/content/videos.json` holds one record per clip
 `title`, `description`, `upload_date`, `duration`, `thumbnail`, `creator`, `notes`, optional `featured`) and
 the `/videos/<slug>/` route renders it. Every video found in `research/content/youtube_video_inventory.csv`
 has a record — 54 clips today — plus the Kill Tony clip that is featured on the page. `/videos/` groups them
-by channel and links each watch page.
+by channel, with the channel that posted most recently first, and each row links its watch page.
 
 Each watch page carries `VideoObject` structured data with the properties Google requires (`name`,
 `thumbnailUrl`, `uploadDate`) plus `description`, `duration`, `embedUrl`, and `creator`, and the player is a
 plain server-rendered `<iframe>` — no click-to-load facade, no fragment in the URL. Thumbnails live at stable
 paths under `app/static/images/videos/`, normalised to 1280×720 so they meet Google's 16:9 guidance.
+
+The landing hero uses `app/static/images/hero-portrait.jpg`, a crop of the source photo around the face and
+mohawk, upscaled 3×. The full photo stays at `bobby-ludlam-austin-1.jpg` and remains the social-share image.
+
 
 The admin preview (`/admin/preview`) still renders every section on one page, so the editor shows all copy at
 once. It is never exported.

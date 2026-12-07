@@ -1,6 +1,6 @@
 # TODO
 
-Current focus: `T10/W2` — the first review round is implemented (`W5`-`W7`) and waiting for a second look on
+Current focus: `T10/W2` — two review rounds are implemented (`W5`-`W9`) and waiting for the next look on
 `feat/multi-page-split`. Netlify only builds `main`, so nothing here can reach production before the merge in
 `T10`.
 
@@ -29,6 +29,12 @@ Goal: the pages are reviewed in a browser on this branch before anything is merg
       groups them by channel, and `test_videos_index_lists_every_video` counts one link per record.
 - [x] W7: keep the comedy channel links on the `Comedy` section of `/portfolio/` — all four
       (`@ShobbyComedy`, `@BobbyLudlam-ql9ed`, `@bobbyludlam2475`, `@blu301`) still render once each.
+- [x] W8: order the video page by channel recency — the channel groups sort by their newest video date,
+      so `/videos/` now reads ShobbyComedy (20 Sep 2024), BobbyLudlam-ql9ed (9 Sep 2023), blu301 (20 Feb 2023),
+      bobbyludlam2475 (20 Feb 2021); `test_video_groups_put_the_newest_channel_first` holds the order.
+- [x] W9: crop the hero image to the face and mohawk and enlarge it — `hero-portrait.jpg` (960×1200) replaced
+      the full-length photo in the hero, `.hero-image` grew from 30rem to 32rem, and
+      `test_landing_hero_shows_the_portrait` asserts the crop and its alt text.
 - [C] W4: approve the merge — question: merge `feat/multi-page-split` into `main` now, which deploys on
       push? Recommended: merge only after `W2` and `W3` are clear, then run the live checks from
       `docs/deployment.md` and record them in `DONE.md`.

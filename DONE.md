@@ -24,6 +24,15 @@ Branch `feat/multi-page-split`. 39 tests green; the export writes 59 HTML pages 
       `curl /portfolio/ | grep -c 'youtube.com/@<channel>'` returns 1 for each of `@ShobbyComedy`,
       `@BobbyLudlam-ql9ed`, `@bobbyludlam2475`, and `@blu301`.
 
+### T10 - local review, round 2
+
+- [x] W8: the channel groups sort by their newest video — ShobbyComedy (20 September 2024),
+      BobbyLudlam-ql9ed (9 September 2023), blu301 (20 February 2023), bobbyludlam2475 (20 February 2021);
+      `test_video_groups_put_the_newest_channel_first` asserts the descending order.
+- [x] W9: the hero shows a face-and-mohawk crop at a readable size — `hero-portrait.jpg` is a 320×400 crop at
+      +600+330 of the source photo, scaled 3×, and `.hero-image` grew from 30rem to 32rem. The full photo
+      stays committed for the social-share metadata.
+
 Data notes worth keeping: 17 of the 54 thumbnails came from YouTube's 4:3 `sddefault`/`hqdefault` variants and
 were cropped and extended to 1280×720 with ImageMagick, because Google's guidance is 16:9 and at least
 1200 px wide. Titles come from YouTube's oEmbed endpoint, not from the inventory labels.

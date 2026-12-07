@@ -19,8 +19,8 @@
     class="hero-image"
     src="{{ url_for('static', filename=hero.image) }}"
     alt="{{ hero.image_alt or hero.title }}"
-    width="480"
-    height="480"
+    width="{{ hero.image_width or 960 }}"
+    height="{{ hero.image_height or 1200 }}"
     loading="eager"
   />
   {% endif %}

@@ -195,9 +195,20 @@ def _featured_video(videos: list[dict[str, object]], current_slug: str) -> dict[
     return None
 
 
+def _timestamp(value: object) -> datetime:
+    try:
+        return datetime.fromisoformat(str(value))
+    except (TypeError, ValueError):
+        return datetime.min
+
+
 def _video_groups(videos: list[dict[str, object]], current_slug: str) -> list[dict[str, object]]:
-    """Every non-featured video, grouped by channel, in the order the records arrive (newest first)."""
+    """Non-featured videos grouped by channel, the channel with the newest video first.
+
+    Records arrive newest-first, so appending preserves that order inside each group.
+    """
     groups: dict[str, dict[str, object]] = {}
+    newest: dict[str, datetime] = {}
     for video in videos:
         if video.get("featured"):
             continue
@@ -209,8 +220,13 @@ def _video_groups(videos: list[dict[str, object]], current_slug: str) -> list[di
             {"name": name, "url": str(creator.get("url", "")), "videos": []},
         )
         group["videos"].append(_video_link(video, current_slug))
+        stamp = _timestamp(video.get("upload_date"))
+        if name not in newest or stamp > newest[name]:
+            newest[name] = stamp
 
-    return sorted(groups.values(), key=lambda group: (-len(group["videos"]), group["name"]))
+    ordered = sorted(groups.values(), key=lambda group: str(group["name"]))
+    ordered.sort(key=lambda group: newest[str(group["name"])], reverse=True)
+    return ordered
 
 
 def _canonical_url(page: Page) -> str:
