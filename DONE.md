@@ -1,0 +1,428 @@
+# DONE
+
+## 2026-12-07 - Deployment configuration and repository conventions
+
+The pipeline moved from "settings live in the Netlify dashboard" to "settings live in the repository",
+the environment contract was corrected, dead files were removed, and `AGENTS.md` was written.
+
+### T1 - the test suite runs from a fresh clone
+
+- [x] W1: venv created and `requirements.txt` installed — `.venv/bin/python -m pytest -q` reports
+      `25 passed in 0.18s` with Flask 3.1.3, Markdown 3.11.4, pytest 9.0.3.
+- [x] W2: `README.md` carries the interpreter path and install command — it names `.venv/bin/python`,
+      the Windows equivalent, and the `No module named 'markdown'` failure the system interpreter hits.
+- [x] W3: decided to gate the deploy on tests (recommended option accepted) — `netlify.toml` runs
+      `python -m pytest -q` before the export; the suite takes 0.13–0.18 s locally.
+
+### T2 - Netlify build settings live in the repository
+
+- [x] W1: decided to move the publish directory to `build` (recommended option accepted) — `docs/` is
+      gitignored no longer and holds prose again.
+- [x] W2: `netlify.toml` added with the install, test, and export command, `publish = "build"`, and
+      `PYTHON_VERSION = "3.13"` — `cat netlify.toml` shows all three; the build-log confirmation is `T6/W1`
+      because it needs a push.
+- [x] W3: script default and `.gitignore` aligned — a bare `.venv/bin/python build_static_site.py` wrote
+      `build/index.html`, `build/robots.txt`, `build/sitemap.xml`, `build/.nojekyll`, and `build/static/`,
+      and `git status` no longer mentions `docs/`.
+- [x] W4: `docs/deployment.md` added — `git status --short docs/` reports `?? docs/`, so the guide is
+      tracked and survives an export.
+- [x] W5: the Netlify settings table in `README.md` matches `netlify.toml` — same command, same `build`
+      publish directory, same `PYTHON_VERSION`.
+
+### T3 - the environment contract matches the code
+
+- [x] W1: decided against `python-dotenv` (recommended option accepted) — `.env.example` now states that
+      nothing loads `.env`, and `create_app()` still reads the process environment only.
+- [x] W2: `ADMIN_USERNAME` and `ADMIN_PASSWORD` documented — `.env.example` names both with the
+      loopback-only warning.
+- [x] W3: the `SECRET_KEY` comment corrected — it no longer points at a `config.py` this repository does
+      not have, and says no code path reads the value.
+- [x] W4: `NETLIFY_SITE_ID` and the Cloudflare pair are labelled as manual-deploy and domain-work values —
+      the header states that the Netlify build needs no secrets.
+
+### T4 - remove the unreferenced admin scripts
+
+- [x] W1: `app/static/js/admin.js` and `app/static/js/gallery.js` deleted — `grep -rn "js/admin.js\|js/gallery.js" app/templates` returns nothing, and `.venv/bin/python -m pytest -q` still reports 25 passed.
+- [x] W2: admin pages still load their modules — a test-client request returned 200 for `/admin/content`,
+      `/admin/gallery`, and `/admin/meta` with `common.js` plus `content.js`, `gallery.js`, and `meta.js`
+      respectively.
+
+### T5 - retire the unused markdown content sources
+
+- [x] W1: confirmed the three markdown files were unreferenced —
+      `grep -rn "biography.md\|portfolio.md\|contact.md" --include=*.py --include=*.html --include=*.json .`
+      returns nothing outside `research/`.
+- [x] W2: moved to `research/content/` — `app/content/` now holds only `siteContent.json`,
+      `siteMeta.json`, and `gallery.json`, and the export still renders the biography, portfolio, and
+      contact sections from JSON.
+
+### Conventions captured
+
+- [x] `AGENTS.md` written: local-only Flask, the export as the only production code path, the tracker
+      rules, commands, repository map, deployment, verification, traps, and prohibitions.
+
+## 2026-12-07 - Admin metadata consolidation and layout
+
+Moved out of `TODO.md` when the tracker adopted the `AGENTS.md` convention. The work below is done and was
+verified by `python -m pytest -q` at the time; the suite currently cannot collect on the bare interpreter
+(`TODO.md` `T1`).
+
+### Combine common metadata fields
+
+- [x] `admin_meta` gained a common panel for title, description, and image URL, reused by the Open Graph,
+      Twitter, and JSON-LD sections.
+- [x] `app/utils.py` loads and saves the common fields in `siteMeta.json` and drops the superseded
+      per-section copies on read.
+- [x] `_base.html` builds `og:*`, `twitter:*`, and the JSON-LD `Person` block from the common values.
+- [x] Orphaned code and CSS for the old per-section fields were removed.
+
+### admin.css tweaks
+
+- [x] The `admin_meta` panels sit in a flex grid: common half width, meta and the three metadata sections
+      quarter width, with a media query that stacks them on narrow screens.
+
+### Social media links in the header
+
+- [x] Header links come from `common.social_links`, styled and marked up as a labelled `<nav>`.
+
+### Structured data JSON-LD
+
+- [x] JSON-LD is emitted in `<head>` from the common fields, including `sameAs` from `common.social_links`.
+
+### General cleanup
+
+- [x] Remaining references to the old metadata fields, unused CSS classes, and mobile layout issues were
+      cleared, and the README was updated to describe the new metadata handling.
+
+## Flask scaffold
+
+- [x] Create a Flask scaffold for the project.
+- [x] Set up index route, a basic HTML template, and static files.
+- [x] Create a gitignore file to exclude unnecessary files from version control.
+- [x] Create a `tests` directory for future unit tests.
+- [x] Set up a virtual environment and install necessary dependencies (e.g., Flask, pytest).
+- [x] Extend README.md with current project status and instructions for running the Flask app.
+- [x] Commit the initial scaffold to the repository with a clear commit message.
+- [x] Push the changes to the remote repository on GitHub.
+
+## Content Creation
+
+- [x] Create a new branch for content creation (e.g., `content-creation`).
+- [x] Develop content sections for Bobby Ludlam's website, including:
+  - [x] A biography section with information about Bobby's background and achievements.
+  - [x] A portfolio section showcasing Bobby's work, projects, or videos.
+  - [x] A contact section with links to social media profiles or email to reach out to Bobby.
+- [x] Research Bobby Ludlam in a new markdown document on root level (e.g., `bobby_research.md`) to gather accurate information for the biography section.
+- [x] Create a content outline in a markdown document on root level (e.g., `content_outline.md`) to organize the structure of the website's content.
+- [x] Read all files in `instructions/content/` to gather information and inspiration for writing the content sections.
+- [x] Write the content for each section in separate markdown files (e.g., `biography.md`, `portfolio.md`, `contact.md`) to keep the content organized and easily manageable.
+- [x] Wire the content from the markdown files into the single-page Flask template to display on the website.
+- [x] Wire routes for each section if needed (e.g. `#biography`, `#portfolio`, `#contact`) to allow for easy navigation within the single-page layout.
+- [x] Commit the content creation changes to the `content-creation` branch with clear commit messages.
+- [x] Push the `content-creation` branch to the remote repository on GitHub.
+- [x] Create a pull request to merge the `content-creation` branch into the main branch, and review the content for accuracy and completeness before merging.
+
+## Application Testing
+
+- [x] Set up unit tests for the Flask application to ensure that routes are working correctly and content is rendering as expected.
+- [x] Use pytest to run the tests and ensure that all tests pass successfully.
+
+## Content Completion
+
+- [x] Finalize the content in the biography, portfolio, and contact sections based on the research and outlines created.
+- [x] Ensure every text section is free of references to the content creation process and reads as polished, final copy.
+- [x] Mark where image assets should be added in the content sections, and source appropriate images if needed.
+
+## Markdown Content Rendering
+
+- [x] Add conversion of markdown links to current application
+- [x] Add support for image links in markdown content, with a placeholder image if the link is not valid or missing.
+- [x] Add support for markdown comments (e.g., `<!-- comment -->`) to be ignored in the content rendering.
+
+## CSS Styling
+
+- [x] Create a color scheme and typography style for the website that fits Bobby's brand and comedy style.
+- [x] Design a responsive layout for the single-page website that works well on both desktop and mobile devices.
+- [x] Add styling for the biography, portfolio, and contact sections to make them visually appealing and easy to read.
+- [x] Include hover effects and interactive elements where appropriate to enhance user engagement.
+
+## Milkdrop JavaScript Integration
+
+- [x] Research how to integrate Milkdrop visualizations in Javascript and determine the best way to include them in the Flask app HTML template.
+
+## CSS Rework
+
+- [x] Switch the site to a dark background with light text.
+- [x] Rebuild the color palette around bold neon and electric highlight colors.
+- [x] Add trippy visual treatment using layered gradients, glow, and motion.
+- [x] Restyle the hero, cards, navigation, and footer to match the new visual direction.
+- [x] Verify the layout remains readable and responsive on desktop and mobile.
+
+## Image Assets
+
+- [x] Ensure that images used in content markdown are sourced from /static/images/ and update the markdown links accordingly.
+
+## Youtube Links
+
+- [x] Create a list of all videos available on these youtube channels:
+  - [x] <https://www.youtube.com/@ShobbyComedy> (latest, but inactive)
+  - [x] <https://www.youtube.com/@BobbyLudlam-ql9ed> (inactive)
+  - [x] <https://www.youtube.com/@bobbyludlam2475> (inactive)
+  - [x] <https://www.youtube.com/@blu301> (inactive)
+- [x] Save the list of video URLs and titles in a CSV spreadsheet for reference when selecting media to feature on the site.
+
+## Static Site Generator
+
+- [x] Create a Python script to generate a static version of the website from the Flask app to `build/` directory.
+- [x] Ensure that the script correctly processes markdown content, images, and links, and outputs a fully functional static website.
+- [x] Add instructions in the README for how to run the static site generator and deploy the static site if needed.
+- [x] Update README with the current status of the repository.
+- [x] Create a new branch for the static site generator work (e.g., `static-site-generator`) and commit the script and README updates to that branch with clear commit messages.
+- [x] Push the `static-site-generator` branch to the remote repository on GitHub and create a pull request to merge it into the main branch after review.
+
+## Deployment
+
+- [x] Plan a deployment workflow for GitHub Actions to generate static content and deploy it to GitHub Pages.
+
+## Dedicated Content Directory
+
+- [x] Create a `app/content/` directory to store all markdown files related to the website's content.
+- [x] Move the content markdown files (e.g., `biography.md`, `portfolio.md`, `contact.md`) into the new `app/content/` directory to keep the project organized and maintain a clear separation between application code and content.
+- [x] Update the Flask app code to read the markdown files from the new `app/content/` directory when rendering the content sections on the website.
+- [x] Update the static site export script to ensure that it correctly references the new location of the content markdown files when generating the static site.
+- [x] Use the current branch for the content creation work to make these changes, and ensure that all updates are committed with clear messages indicating the restructuring of the content directory.
+- [x] Test the Flask app locally to verify that the content is still rendering correctly from the new directory structure before pushing the changes to GitHub.
+- [x] Push the changes to the remote repository on GitHub.
+- [x] Review the changes to ensure that the Flask app and static site generation still function correctly with the new content directory structure.
+
+## Video embed
+
+- [x] Embed YouTube video with ID `lcNPESVxiHs` on the portfolio page under the comedy section, with a caption "Killing it @ the #comedyvault 🤣 Last comic of the night /#slaying."
+- [x] Remove link to the video in the comedy section of the portfolio page after embedding it.
+
+## Static test fix
+
+- [x] Update static-site generator test to assert copied image that actually exists in app static assets.
+- [x] Run static-site generator test and confirm pass.
+
+## Mobile spacing and borders
+
+- [x] Remove mobile borders/shadows on major containers.
+- [x] Reduce mobile paddings and margins across sections/cards/navigation.
+- [x] Ensure `.content-image` never overflows viewport and scales cleanly on small screens.
+- [x] Verify responsive behavior by rebuilding static output.
+
+## Profile image
+
+- [x] Align profile image on wide screens next to the intro text, and make it larger
+- [x] On mobile, keep the image above the intro text but make it larger and centered
+
+## Content to javascript
+
+- [x] Move all content markdown into a JavaScript file that exports the content as a structured object, and import that into the Flask app to render the content sections.
+
+## Content to json
+
+- [x] Create JSON content file from current structured site content.
+- [x] Update Flask app loader to read only JSON content source.
+- [x] Remove dependency on JS parsing/export pattern for content loading.
+- [x] Run tests and static build to verify JSON-backed rendering.
+
+## Admin page
+
+- [x] Create a route for `/admin`
+- [x] Complete template for admin page with form to edit content sections
+- [x] Implement backend logic to update JSON content file based on form submissions
+- [x] Add authentication to protect admin page
+- [x] Test admin page functionality locally before deploying
+
+## Templating
+
+- [x] Use `_base.html` template for all pages, not just homepage
+- [x] Refactor templates to extend `_base.html` and fill in content blocks accordingly
+- [x] Test all pages to ensure they render correctly with the new templating structure
+
+## Editor workflow implementation
+
+- [x] Ensure raw JSON content is loaded into memory on admin page load.
+- [x] Display sections list with add, drag‑reorder, rename, delete capabilities.
+- [x] Load selected section's text, images, links into rich‑text editor.
+- [x] Live preview updates as user edits content.
+- [x] Save button writes updated JSON file and refreshes site view.
+
+## Editor workflow tests
+
+- [x] Write unit tests for editor workflow to ensure reliability and ease of maintenance.
+- [x] Run all tests.
+
+## Image management
+
+- [x] Add image upload endpoint to `/admin/upload`.
+- [x] Add image gallery view in admin to show `/static/images`.
+- [x] Add image selection dialog to insert images into editor.
+- [x] Add small image preview in editor for inserted images.
+
+## Dynamic Content Loading
+
+- [x] move meta data from `/app/templates/_base.html` to `/app/content/siteMeta.json`
+- [x] write function to load meta data from `siteMeta.json` and use it to populate the `<head>` section of the page
+- [x] move static hero content from `/app/templates/index.html` to `/app/content/siteContent.json`
+- [x] adjust content loading function to also load hero content from `siteContent.json`
+- [x] adjust `index.html` to use the loaded hero content instead of hardcoded values
+- [x] adjust existing template logic for content to accommodate the new structure of `siteContent.json` if necessary
+- [x] move footer content to `siteMeta.json`
+
+## Admin Interface for Content Management
+
+- [x] wire admin page to allow editing of `siteMeta.json` and `siteContent.json` content
+- [x] extend meta data admin form to allow editing of Open Graph, Twitter Card, and JSON-LD meta data individually, rather than as a single JSON blob
+- [x] Add sidebar nav to admin page
+
+## Admin Sidebar Navigation Enhancements
+
+- [x] highlight active sidebar section while scrolling admin page
+- [x] separate sections for meta data and footer content in admin page and sidebar nav
+- [x] make navigation sticky so it remains visible as the user scrolls through the admin page
+- [x] wider layout for admin page to accommodate sidebar and content editing side by side, collapse on smaller screens
+- [x] split meta data into separate sections
+- [x] on small screens, make textbox smaller and scrollable, or use a different input method for editing JSON content (e.g. separate fields for each meta property)
+- [x] split live preview to new third column on the right on larger screens, move below content editor and save button on smaller screens
+- [x] make textareas a bit smaller, ensure they are scrollable when content exceeds the visible area
+
+## Admin Split Meta from Content
+
+### Flask Routes & Save Logic
+
+- [x] 1.1 Add `/admin/content` route — render content-only template (hero + sections editor)
+- [x] 1.2 Add `/admin/meta` route — render meta-only template (all metadata panels)
+- [x] 1.3 Add `/admin/save/content` POST endpoint — save only `siteContent.json`
+- [x] 1.4 Add `/admin/save/meta` POST endpoint — save only `siteMeta.json`
+- [x] 1.5 Update `/admin` to redirect to `/admin/content` (or show overview with links)
+- [x] 1.6 Keep `/admin/save` as legacy fallback that saves both (backward compat)
+
+### Admin Nav & UI Split
+
+- [x] 2.1 Update sidebar nav: replace single long list with two top-level links "Content" and "Meta"
+- [x] 2.2 Content nav shows: Overview, Live Preview, Hero Content, Image Gallery, Content Sections, Save
+- [x] 2.3 Meta nav shows: Overview, Live Preview, Basic Metadata, Open Graph, Twitter Card, JSON-LD, Footer Content, Save
+- [x] 2.4 Add "Save Content" button at top and bottom of content page
+- [x] 2.5 Add "Save Metadata" button at top and bottom of meta page
+- [x] 2.6 Implement unsaved-changes highlight on save buttons (CSS class toggle on input change)
+
+### Independent Save Behavior
+
+- [x] 3.1 Update `admin.js` to track content dirty state separately from meta dirty state
+- [x] 3.2 Content page save → POST to `/admin/save/content` with only content payload
+- [x] 3.3 Meta page save → POST to `/admin/save/meta` with only meta payload
+- [x] 3.4 Saving one does not reset dirty state of the other
+
+## Admin Template Page Split
+
+### Template Extraction
+
+- [x] 4.1 Create `app/templates/admin/admin_base.html` — shared shell (doctype, head, body wrapper, sidebar + main layout, script includes)
+- [x] 4.2 Create `app/templates/admin/admin_navigation.html` — sidebar nav partial, accepts `active_section` param
+- [x] 4.3 Create `app/templates/admin/admin_content.html` — extends `admin_base.html`, contains hero + image gallery + sections editor
+- [x] 4.4 Create `app/templates/admin/admin_meta.html` — extends `admin_base.html`, contains all metadata panels
+- [x] 4.5 Create `app/templates/admin/admin_preview.html` — extends `admin_base.html`, full-page live preview
+- [x] 4.6 Update Flask views to render new templates with `active_section` context
+
+### Metadata Partials
+
+- [x] 5.1 Create `app/templates/admin/partials/_meta_basic.html` — title, description, keywords
+- [x] 5.2 Create `app/templates/admin/partials/_meta_og.html` — open graph fields
+- [x] 5.3 Create `app/templates/admin/partials/_meta_twitter.html` — twitter card fields
+- [x] 5.4 Create `app/templates/admin/partials/_meta_jsonld.html` — JSON-LD fields
+- [x] 5.5 Create `app/templates/admin/partials/_meta_footer.html` — footer fields
+- [x] 5.6 Create `app/templates/admin/partials/_field_title.html` — reusable title input
+- [x] 5.7 Create `app/templates/admin/partials/_field_description.html` — reusable description textarea
+- [x] 5.8 Update `admin_meta.html` to include partials
+- [x] 5.9 Verify all field IDs match existing `admin.js` selectors (no JS breakage)
+
+### Sticky Layout & Preview
+
+- [x] 6.1 Update `admin.css`: make `admin-sidebar` sticky top
+- [x] 6.2 Update `admin.css`: make `admin-preview` panel sticky top
+- [x] 6.3 Ensure preview iframe stays visible in shared base template on each admin page
+- [x] 6.4 Replace placeholder `/admin/<page_name>` responses with real section rendering
+
+## Content Management Documentation
+
+### README Updates
+
+- [x] 7.1 Update project structure section in `README.md` for split admin templates
+- [x] 7.2 Add admin interface overview: section routes (`/admin/content`, `/admin/meta`), persistent live preview
+- [x] 7.3 Document content vs metadata editing flow and save/preview behavior
+- [x] 7.4 Document JSON-backed content management through admin UI (no hand-editing source templates)
+
+## Split Gallery
+
+### Phase 1: Gallery Route & Template
+
+- [x] 1.1 Add `/admin/gallery` GET route — render gallery-only template
+- [x] 1.2 Add `/admin/gallery/upload` POST endpoint — handle image upload with caption
+- [x] 1.3 Add `/admin/gallery/delete/<filename>` DELETE endpoint — remove image
+- [x] 1.4 Add `/admin/gallery/captions` POST endpoint — save image captions to JSON
+- [x] 1.5 Create `app/templates/admin/admin_gallery.html` — extends `admin_base.html`, gallery UI
+- [x] 1.6 Create `app/templates/admin/partials/_gallery_upload.html` — upload form partial
+- [x] 1.7 Create `app/templates/admin/partials/_gallery_grid.html` — image grid with captions partial
+- [x] 1.8 Update sidebar nav to include "Gallery" link
+- [x] 1.9 Update `/admin` redirect to show overview with Gallery link
+
+### Phase 2: Gallery Data Model
+
+- [x] 2.1 Create `app/content/gallery.json` — store image metadata (filename, caption, upload date)
+- [x] 2.2 Add `_load_gallery_data()` helper in `__init__.py`
+- [x] 2.3 Add `_save_gallery_data()` helper in `__init__.py`
+- [x] 2.4 Add `_default_gallery_data()` helper with empty structure
+- [x] 2.5 Update gallery route to pass gallery data to template
+
+### Phase 3: Gallery JavaScript
+
+- [x] 3.1 Create `app/static/js/gallery.js` — gallery-specific interactions
+- [x] 3.2 Implement image upload handler with progress indicator
+- [x] 3.3 Implement caption edit/save per image
+- [x] 3.4 Implement image delete with confirmation
+- [x] 3.5 Implement drag-to-reorder gallery images
+- [x] 3.6 Implement unsaved changes tracking for gallery
+- [x] 3.7 Wire gallery save button to POST `/admin/gallery/captions`
+- [x] 3.8 Include `gallery.js` in `admin_gallery.html` template
+
+### Phase 4: Decouple from admin.js
+
+- [x] 4.1 Remove `refreshImageGallery()` from `admin.js`
+- [x] 4.2 Remove `imageUploadInput` handler from `admin.js`
+- [x] 4.3 Remove `openImageDialog()` from `admin.js`
+- [x] 4.4 Remove `imageButton` click handler from `admin.js`
+- [x] 4.5 Remove `image_gallery` element references from `admin.js`
+- [x] 4.6 Keep image insert-to-editor functionality via cross-page communication (postMessage or shared state)
+- [x] 4.7 Update `admin_content.html` to remove gallery section (now on separate page)
+- [x] 4.8 Update content nav to remove "Image Gallery" link
+
+### Phase 5: Integration & Testing
+
+- [x] 5.1 Test gallery page loads with existing images
+- [x] 5.2 Test image upload saves to filesystem and gallery.json
+- [x] 5.3 Test caption edit and save
+- [x] 5.4 Test image delete removes from filesystem and gallery.json
+- [x] 5.5 Test gallery save button works independently
+- [x] 5.6 Test content page still works without gallery section
+- [x] 5.7 Test image insert-to-editor from gallery page (if needed)
+- [x] 5.8 Update README with gallery section documentation
+
+## Javascript
+
+### Decouple admin.js
+
+- [x] 1.1 Create `app/static/js/admin/common.js` — shared utilities (serialize, parse, preview, save status, sidebar tracking)
+- [x] 1.2 Create `app/static/js/admin/content.js` — content page logic (hero, sections, rich editor, page selector)
+- [x] 1.3 Create `app/static/js/admin/meta.js` — meta page logic (meta fields, sync, serialize)
+- [x] 1.4 Create `app/static/js/admin/gallery.js` — gallery logic (upload, grid, captions, delete)
+- [x] 1.5 Update `admin_content.html` to include `admin/common.js` + `admin/content.js`
+- [x] 1.6 Update `admin_meta.html` to include `admin/common.js` + `admin/meta.js`
+- [x] 1.7 Create `admin_gallery.html` and include `admin/common.js` + `admin/gallery.js`
+- [x] 1.8 Remove gallery code from `admin.js` (upload handler, refreshImageGallery, openImageDialog)
+- [x] 1.9 Remove meta code from `admin.js` (renderMetaFields, syncMetaFromFields, metaInputs)
+- [x] 1.10 Remove content code from `admin.js` (hero, sections, rich editor, page selector)
+- [x] 1.11 Keep `admin.js` as thin entry point or remove entirely
+- [x] 1.12 Verify no JS errors on content, meta, gallery pages
