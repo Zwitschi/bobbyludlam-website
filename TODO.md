@@ -17,8 +17,8 @@ Goal: the local admin matches the flat visual rules, or the difference is a reco
 box-shadows, a keyframe animation, and 21 `border-radius` rules. The admin is local-only, which is why it was
 not bundled into the public restyle.
 
-- [C] W1: decide whether the admin needs the same pass — question: restyle `admin.css` to the same flat rules, or accept a themed admin? Recommended: restyle it, because the editor is the one screen used daily and a second visual language costs more than it saves.
-- [ ] W2: apply the decision and record the outcome — `.venv/bin/python -m pytest -q` still green and the admin pages load with no console errors.
+- [x] W1: decided to restyle the admin to the same rules (user instruction) — it is the screen used most, so a second visual language is not worth keeping.
+- [x] W2: applied — `admin.css` has no gradient, shadow, keyframe, or pill left; 21 mixed radii became `var(--radius-sm)`; the five tokens it referenced that no longer exist were mapped to their replacements, so nothing falls back to an undefined value; `test_admin_stylesheet_is_flat_and_uses_site_tokens` holds it. 54 tests green and every admin route still renders.
 
 ## T11 - the sitemap lists 54 raw thumbnails
 
@@ -27,7 +27,7 @@ Goal: `sitemap.xml` tells crawlers which pages exist, without 54 image files alo
 The sitemap lists every public file under `app/static/`, which was three files before the video work and is 57
 now: 54 thumbnails, two photos, and `site.css`. The page count is 60, so the file reads as 117 entries.
 
-- [x] W1: decided pages only (recommended option chosen) — — pages only, pages plus a curated asset list, or the current every-public-file behaviour. Recommended: pages only, because a sitemap exists to get URLs indexed, and a crawlable JPEG adds nothing.
+- [x] W1: decided pages only (recommended option chosen) — the sitemap lists pages and video pages, nothing from `app/static/`.
 - [x] W2: implement the decision in `sitemap_urls()`/`static_files()` — `grep -c '<loc>' build/sitemap.xml` matches the page count (60 today) and every listed URL returns 200.
 - [x] W3: update the `sitemap.xml` rows in `AGENTS.md` and `docs/deployment.md` — the documented count and the file agree.
 

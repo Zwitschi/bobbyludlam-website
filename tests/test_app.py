@@ -519,6 +519,27 @@ def test_brand_icons_sit_on_brand_links_only() -> None:
     assert "openmicodyssey" not in footer
 
 
+def test_admin_stylesheet_is_flat_and_uses_site_tokens() -> None:
+    static = Path(app.root_path) / "static" / "css"
+    site = (static / "site.css").read_text(encoding="utf-8")
+    admin = (static / "admin.css").read_text(encoding="utf-8")
+
+    for banned in (
+        "linear-gradient",
+        "radial-gradient",
+        "box-shadow",
+        "text-shadow",
+        "@keyframes",
+        "999px",
+    ):
+        assert banned not in admin, banned
+
+    defined = set(re.findall(r"(--[a-z-]+):", site)) | set(
+        re.findall(r"(--[a-z-]+):", admin))
+    used = set(re.findall(r"var\((--[a-z-]+)\)", admin))
+    assert used <= defined, sorted(used - defined)
+
+
 def test_icon_style_is_defined_in_the_stylesheet() -> None:
     # The templates emit <svg class="icon">, so the stylesheet has to paint and size it.
     # Without this rule an SVG falls back to solid black at its default size.
