@@ -24,15 +24,24 @@ if the file's `publish = "build"` won: the repository no longer contains a `docs
 
 - [x] W1: the build ran the new configuration — the live tree changed to the new export: `sitemap.xml`
       dropped from 11 to 9 `<loc>` entries, `static/js/admin.js` and `static/js/gallery.js` now return 404
-      while `static/js/admin/gallery.js` returns 200. The build log itself was not read: it needs Netlify
-      dashboard access, recorded as `T6/W3` in the register.
+      while `static/js/admin/gallery.js` returns 200. The build log was read afterwards (`T6/W3`).
 - [x] W2: both hosts serve the deploy — `curl -sI https://bobbyludlam.com/static/css/site.css` returns
       `200 text/css` behind Cloudflare (`cf-ray`), `https://bobbyludlam.netlify.app/static/css/site.css`
       returns `200`, the homepage carries exactly one `static/css/site.css` reference, `robots.txt` reads
       `User-agent: *` / `Allow: /`, and the live page still renders `#biography`, `#portfolio`, `#contact`,
       the hero `<h1>`, and the `youtube.com/embed/KZcnEGG-WDw` iframe.
+- [x] W3: the dashboard now reads the `netlify.toml` values and the build log proves each one:
+      `Custom publish path detected. Proceeding with the specified path: 'build'`,
+      `Custom build command detected. Proceeding with the specified command: 'python -m pip install -r requirements.txt && python -m pytest -q && python build_static_site.py'`,
+      `❯ Config file /opt/build/repo/netlify.toml`, `build.command from netlify.toml`,
+      `Python version set to 3.13` (`mise python@3.13.18`), `26 passed in 0.29s`,
+      `Starting to deploy site from 'build'`, `Secrets scanning complete. 45 file(s) scanned. No secrets detected`,
+      `Netlify Build completed in 2s`, `Site is live`.
+- [x] W4: the publish folder was reset in the Netlify project settings — the next build detects `build`,
+      uploads `0 new file(s)` because the published tree was already current, and the site stays live.
 
-Remaining dashboard confirmation moved to `TODO.md` → *Deferred and blocked* as `T6/W3` and `T6/W4`.
+The raw log was pasted into `TODO.md` for the check and removed again once these items were closed; the
+lines above are the evidence worth keeping.
 
 ## 2026-12-07 - Deployment configuration and repository conventions
 
