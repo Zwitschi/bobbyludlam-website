@@ -1,5 +1,19 @@
 # DONE
 
+## 2026-12-07 - Sitemap excludes the admin surface
+
+### T7 - keep admin assets out of the sitemap
+
+- [x] W1: `static_files()` filters `css/admin.css` and `js/admin/*` through `SITEMAP_EXCLUDED_FILES` and
+      `SITEMAP_EXCLUDED_PREFIXES` — `.venv/bin/python build_static_site.py` writes a sitemap with 4 `<loc>`
+      entries, down from 9.
+- [x] W2: `test_sitemap_excludes_admin_assets` added — `.venv/bin/python -m pytest -q` reports 26 passed;
+      clearing both constants in a scratch run restores 5 admin entries, so the assertion fails against the
+      pre-change behaviour.
+- [x] W3: deployed — `curl -s https://bobbyludlam.com/sitemap.xml | grep -c '<loc>'` returns 4, listing `/`,
+      `/static/css/site.css`, and the two images, and each of those URLs returns 200. The admin CSS and
+      scripts are still served for the local admin pages, they are just no longer advertised.
+
 ## 2026-12-07 - First file-driven deploy
 
 Pushed `main` (`190618c..a5b908d`) and confirmed the pipeline that `netlify.toml` describes. The published
